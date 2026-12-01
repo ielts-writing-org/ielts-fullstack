@@ -12,7 +12,10 @@ vi.mock("$app/state", () => ({
 }));
 
 vi.mock("#lib/remotes/practice-session.remote.ts", () => ({
-	saveEvaluation: vi.fn(async () => {})
+	saveEvaluation: vi.fn(async (input: { evaluation: Evaluation }) => ({
+		success: true,
+		evaluation: input.evaluation
+	}))
 }));
 
 /**

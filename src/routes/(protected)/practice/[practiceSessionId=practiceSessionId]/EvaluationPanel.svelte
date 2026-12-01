@@ -208,7 +208,11 @@
 				}
 			);
 
-			await saveEvaluation({ practiceSessionId: props.practiceSessionId, evaluation });
+			const saved = await saveEvaluation({
+				practiceSessionId: props.practiceSessionId,
+				evaluation
+			});
+			evaluation = saved.evaluation;
 		} catch (e) {
 			openModal({
 				title: "Unable to evaluate",

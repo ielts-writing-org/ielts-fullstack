@@ -1,6 +1,7 @@
 import { resolve } from "$app/paths";
 import { command, getRequestEvent } from "$app/server";
 import { error } from "@sveltejs/kit";
+import { recalculateEstimatedBand } from "#lib/domain/evaluation.ts";
 import { getApiSession } from "#lib/server/auth/session.ts";
 import {
 	deleteOwnedPracticeSession,
@@ -178,8 +179,9 @@ export const saveEvaluation = command(
 			error(404, "Practice Session does not exist.");
 		}
 
-		await upsertEvaluation(practiceSessionId, evaluation);
+		const recalculated = recalculateEstimatedBand(evaluation);
+		await upsertEvaluation(practiceSessionId, recalculated);
 
-		return { success: true };
+		return { success: true, evaluation: recalculated };
 	}
 );

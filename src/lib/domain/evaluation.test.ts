@@ -4,11 +4,13 @@ import {
 	BAND_MIN,
 	bandSchema,
 	combineWritingBands,
+	computeTaskBand,
 	evaluationSchema,
 	evaluateRequestSchema,
 	getBandFraction,
 	getBandPercentage,
 	getCriterionBands,
+	recalculateEstimatedBand,
 	roundToNearestHalfBand
 } from "./evaluation.ts";
 import {
@@ -16,6 +18,7 @@ import {
 	getResponseAcceptableWordCount,
 	getResponseIdealWordCount
 } from "./task.ts";
+import type { EvaluationCriterion } from "./evaluation.ts";
 import { createMockString } from "#lib/testing/test.ts";
 
 describe("bandSchema", () => {
@@ -130,6 +133,108 @@ describe("combineWritingBands()", () => {
 	});
 });
 
+function task2Criteria() {
+	return {
+		taskResponse: criterion(6),
+		coherenceAndCohesion: criterion(6.5),
+		lexicalResource: criterion(7),
+		grammaticalRangeAndAccuracy: criterion(7)
+	};
+}
+
+describe("computeTaskBand()", () => {
+	it("averages the four criterion bands for Task 1 (S₁)", () => {
+		const evaluation = evaluationSchema.parse(task1Payload());
+		expect(computeTaskBand(evaluation.criteria)).toBeCloseTo(6.5);
+	});
+
+	it("averages the four criterion bands for Task 2 (S₂)", () => {
+		expect(computeTaskBand(task2Criteria())).toBeCloseTo(6.625);
+	});
+
+	it("includes every criterion and keeps the unrounded mean", () => {
+		const criteria = {
+			taskAchievement: criterion(6),
+			coherenceAndCohesion: criterion(6),
+			lexicalResource: criterion(6),
+			grammaticalRangeAndAccuracy: criterion(9)
+		};
+		// 27 / 4 = 6.75: a dropped criterion would give 6, and rounding would give 7.
+		expect(computeTaskBand(criteria)).toBe(6.75);
+	});
+});
+
+describe("recalculateEstimatedBand()", () => {
+	it("replaces the AI's estimated band with the criterion mean (S₁)", () => {
+		const evaluation = evaluationSchema.parse({ ...task1Payload(), estimatedBand: 9 });
+		expect(recalculateEstimatedBand(evaluation).estimatedBand).toBe(6.5);
+	});
+
+	it("rounds a Task 2 mean (S₂) to the nearest half band", () => {
+		const evaluation = evaluationSchema.parse({
+			taskCategory: "2",
+			summary: "A well-structured discussion essay.",
+			estimatedBand: 9,
+			criteria: task2Criteria()
+		});
+		expect(recalculateEstimatedBand(evaluation).estimatedBand).toBe(6.5);
+	});
+
+	it("rounds a mean that falls off the half-band scale", () => {
+		const evaluation = evaluationSchema.parse({
+			...task1Payload(),
+			estimatedBand: 9,
+			criteria: {
+				taskAchievement: criterion(6),
+				coherenceAndCohesion: criterion(6),
+				lexicalResource: criterion(6.5),
+				grammaticalRangeAndAccuracy: criterion(6.5)
+			}
+		});
+		expect(recalculateEstimatedBand(evaluation).estimatedBand).toBe(6.5);
+	});
+
+	it("keeps the rest of the evaluation untouched", () => {
+		const evaluation = evaluationSchema.parse(task1Payload());
+		const recalculated = recalculateEstimatedBand(evaluation);
+
+		expect(recalculated.summary).toBe(evaluation.summary);
+		expect(recalculated.criteria).toEqual(evaluation.criteria);
+	});
+
+	it("does not mutate the input evaluation", () => {
+		const evaluation = evaluationSchema.parse({ ...task1Payload(), estimatedBand: 9 });
+		recalculateEstimatedBand(evaluation);
+		expect(evaluation.estimatedBand).toBe(9);
+	});
+});
+
+describe("Writing band formula (S₁, S₂, S_writing)", () => {
+	it("doubles the Task 2 average and rounds the overall band", () => {
+		const task1 = evaluationSchema.parse(task1Payload());
+		const task2 = evaluationSchema.parse({
+			taskCategory: "2",
+			summary: "A strong discussion essay.",
+			estimatedBand: 7.5,
+			criteria: {
+				taskResponse: criterion(7.5),
+				coherenceAndCohesion: criterion(7.5),
+				lexicalResource: criterion(7.5),
+				grammaticalRangeAndAccuracy: criterion(7.5)
+			}
+		});
+
+		const s1 = computeTaskBand(task1.criteria);
+		const s2 = computeTaskBand(task2.criteria);
+		const overall = roundToNearestHalfBand(combineWritingBands(s1, s2));
+
+		expect(s1).toBe(6.5);
+		expect(s2).toBe(7.5);
+		// (6.5 + 2 * 7.5) / 3 = 7.1667 -> 7.0: above Task 1, below Task 2, off both bands.
+		expect(overall).toBe(7);
+	});
+});
+
 describe.concurrent("evaluateRequestSchema", () => {
 	const [minPrompt, maxPrompt] = getPromptAcceptableWordCount();
 
@@ -203,8 +308,8 @@ describe.concurrent("evaluateRequestSchema", () => {
  * return exactly this shape (enforced via structured output), and the history
  * UI derives its per-criterion bands from it through getCriterionBands().
  */
-function criterion(band: number) {
-	const checks: { title: string; status: string; evidence: string }[] = [
+function criterion(band: number): EvaluationCriterion {
+	const checks: EvaluationCriterion["checks"] = [
 		{
 			title: "Clear overview",
 			status: "met",
@@ -309,7 +414,8 @@ describe("evaluationSchema", () => {
 
 	it("rejects an unknown check status", () => {
 		const payload = task1Payload();
-		payload.criteria.taskAchievement.checks[0].status = "failed";
+		payload.criteria.taskAchievement.checks[0].status =
+			"failed" as EvaluationCriterion["checks"][number]["status"];
 
 		expect(evaluationSchema.safeParse(payload).success).toBe(false);
 	});

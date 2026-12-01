@@ -181,6 +181,30 @@ export function getCriterionBands(
 			};
 }
 
+// --- Band calculation ---
+
+/**
+ * IELTS Writing task band (S₁ for Task 1, S₂ for Task 2): the arithmetic mean
+ * of the task's four criterion bands — (TA/TR + CC + LR + GRA) / 4.
+ */
+export function computeTaskBand(criteria: Evaluation["criteria"]): number {
+	const bands = Object.values(criteria) as EvaluationCriterion[];
+	return bands.reduce((sum, criterion) => sum + criterion.band, 0) / bands.length;
+}
+
+/**
+ * Recomputes an evaluation's estimated band from its four criterion bands
+ * instead of trusting the value the AI returned, rounding the task band
+ * (S₁/S₂) to the nearest half band. The combined S_writing uses
+ * combineWritingBands() across the two task bands.
+ */
+export function recalculateEstimatedBand(evaluation: Evaluation): Evaluation {
+	return {
+		...evaluation,
+		estimatedBand: roundToNearestHalfBand(computeTaskBand(evaluation.criteria))
+	};
+}
+
 // --- Evaluate request validation ---
 
 export const evaluateRequestSchema = z
