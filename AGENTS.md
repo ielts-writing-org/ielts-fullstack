@@ -1,6 +1,6 @@
 # AGENTS.md
 
-IELTS Writing practice platform: SvelteKit 3 (Svelte 5 runes) on Cloudflare Workers — D1 + Drizzle, Better Auth (GitHub OAuth + email/password), DaisyUI/Tailwind v4, Workers AI for streamed chat/evaluation feedback. No Redis/Upstash, no KV: rate limiting uses Workers rate-limit bindings, and all config (AI prompts/settings) lives in D1.
+IELTS Writing practice platform: SvelteKit 3 (Svelte 5 runes) on Cloudflare Workers — D1 + Drizzle, Better Auth (GitHub OAuth + email/password), DaisyUI/Tailwind v4, Workers AI for streamed chat/evaluation feedback. No Redis/Upstash, no KV: app rate limiting uses Workers rate-limit bindings plus Cloudflare WAF edge rules for auth paths, and all config (AI prompts/settings) lives in D1.
 
 ## Commands
 
@@ -35,7 +35,8 @@ Use the `package.json` scripts; never call the `wrangler` or `svelte-kit` CLIs d
 - App env vars are declared in `src/env.ts` (`defineEnvVars`) and imported from `$app/env/private` or `$app/env/public`, not `$env/static/*`.
 - `src/lib/server/bindings/*` are plain concrete modules wrapping each Cloudflare service (no ports-and-adapters split, no handler classes).
 - Auth (`src/lib/server/auth/`): `hooks.server.ts` builds a per-request instance with `createAuth(env.IELTS_WRITING_DB)` and sets `event.locals.auth` plus `locals.session/user` (no profile fetch; profiles are read via the `getProfile` remote). Use `getPageSession(locals)` (307 redirect to sign-in) in loads, `getApiSession(locals)` (401) in API/remote handlers, and `getAdminSession(locals)` (403; also checks ban state) for admin remotes. `ROOT_ADMIN_EMAIL` grants the `admin` role at sign-up (exact, case-sensitive match). `sveltekitCookies(getRequestEvent)` must stay the LAST auth plugin. `auth/cli.ts` exports `auth` for CLI schema generation only.
-- Rate limiting: `rateLimit(identifier, getRateLimiter("chat" | "evaluate"))` uses the Workers rate-limit bindings and throws 429. The AI routes key on `user.id` (not client IP).
+- App rate limiting: `rateLimit(identifier, getRateLimiter("chat" | "evaluate"))` uses the Workers rate-limit bindings and throws 429. The AI routes key on `user.id` (not client IP).
+- Edge WAF (dashboard-managed, not in `wrangler.jsonc`): a rate-limiting rule blocks `/sign-in`, `/api/auth/sign-in`, `/api/auth/sign-up` and `/api/auth/request-password-reset` after 5 requests per 10 seconds; a custom rule on `r2.ielts-writing.ptus04.id.vn` blocks any path not starting with `/images`.
 - Mutations use SvelteKit remote functions organized by kind in `src/lib/remotes/command|form|query/*.remote.ts` (`command`/`form`/`query` + `getRequestEvent` from `$app/server`, zod input schemas) with an ownership check - not form actions. Commands can push query-cache updates (`saveBandTarget` -> `getProfile().set(updatedProfile)`).
 - AI chat/evaluate are POST `+server.ts` handlers returning `text/event-stream`; order: `getApiSession(locals)` -> `rateLimit(user.id, ...)` -> validate/load session + task image from D1/R2 -> `reserveAiRequest` (single-statement atomic daily-quota reservation in `ai-telemetry.ts`) -> `getAiCompletionAsStream` -> `Response(trackAiStream(...))`.
 - Routes: `(protected)` requires a session, `(public)` is open. Typed route params are in `src/params.ts` (`practiceSessionId` must be UUIDv7; `imageName` must be `<uuidv7>.webp`).

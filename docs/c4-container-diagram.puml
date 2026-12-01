@@ -19,7 +19,7 @@ System_Boundary(platform, "IELTS Writing Practice Platform") {
 
 	Container(images, "Image Processing", "Cloudflare Images binding", "Compresses and converts uploaded task images to WebP.")
 	Container(ai, "AI Inference", "Cloudflare Workers AI", "Produces streamed chat replies and structured writing evaluations.")
-	Container(rl, "Rate Limiter", "Cloudflare Rate Limiting binding", "Enforces per-user request limits for the chat and evaluation endpoints.")
+	Container(rl, "Rate Limiter", "Cloudflare Workers Rate Limiting", "Enforces per-user request limits for the chat and evaluation endpoints.")
 }
 
 System_Ext(github, "GitHub OAuth", "External identity provider used for social sign-in (OAuth 2.0).")
