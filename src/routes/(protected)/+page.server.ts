@@ -58,15 +58,6 @@ export const load = (async () => {
 		listLearnerOverallBands(user.id, 8)
 	]);
 
-	/**
-	 * Nếu người học chưa làm task nào thì điểm trung bình task đó là `null`
-	 *
-	 * - TH1: Người học chưa làm task nào => overall 0
-	 *
-	 * - TH2: Người học làm 1 trong 2 task => lấy avg 1 task làm overall
-	 *
-	 * - TH3: Người học làm cả 2 tasks => tính như công thức
-	 */
 	const rawOverallBand = combineWritingBands(
 		criteriaAverages.task1.estimatedBand,
 		criteriaAverages.task2.estimatedBand

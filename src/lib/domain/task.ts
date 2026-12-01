@@ -19,7 +19,6 @@ const TASK_1_SUBCATEGORIES = [
 	"map"
 ] as const;
 const TASK_2_SUBCATEGORIES = [
-	"letter",
 	"opinion-essay",
 	"discussion-essay",
 	"advantages-disadvantages-essay",
@@ -61,7 +60,6 @@ const TASK_SUBCATEGORY_LABELS = {
 	"mixed-charts": "Mixed charts",
 	process: "Process",
 	map: "Map",
-	letter: "Letter",
 	"opinion-essay": "Opinion essay",
 	"discussion-essay": "Discussion essay",
 	"advantages-disadvantages-essay": "Advantages & disadvantages essay",
