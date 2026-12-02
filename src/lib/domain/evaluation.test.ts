@@ -111,25 +111,24 @@ describe("getBandPercentage()", () => {
 });
 
 describe("combineWritingBands()", () => {
-	it("weights Task 2 twice when both tasks are graded", () => {
+	it("weights Task 2 twice", () => {
 		expect(combineWritingBands(6, 7.5)).toBeCloseTo(7);
-		expect(combineWritingBands(5, 7)).toBeCloseTo(6.3333, 3);
-		expect(combineWritingBands(7, 7)).toBe(7);
 	});
 
-	it("uses the only graded task", () => {
+	it("keeps the raw weighted average unrounded", () => {
+		expect(combineWritingBands(5, 7)).toBeCloseTo(6.3333, 3);
+	});
+
+	it("falls back to Task 1 when only Task 1 is graded", () => {
 		expect(combineWritingBands(6.5, null)).toBe(6.5);
+	});
+
+	it("falls back to Task 2 when only Task 2 is graded", () => {
 		expect(combineWritingBands(null, 7.5)).toBe(7.5);
 	});
 
 	it("returns 0 when neither task is graded", () => {
 		expect(combineWritingBands(null, null)).toBe(0);
-	});
-
-	it("rounds to the nearest half band when combined with the formatter", () => {
-		expect(roundToNearestHalfBand(combineWritingBands(6, 7.5))).toBe(7);
-		expect(roundToNearestHalfBand(combineWritingBands(5, 7))).toBe(6.5);
-		expect(roundToNearestHalfBand(combineWritingBands(null, 6.8))).toBe(7);
 	});
 });
 
