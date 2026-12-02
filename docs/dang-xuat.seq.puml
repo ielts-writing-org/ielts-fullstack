@@ -22,10 +22,10 @@ Browser --> User: Hiển thị hộp thoại bật lên có lựa chọn "Sign o
 User -> Browser: Chọn "Sign out"
 Browser --> User: Hiển thị hộp thoại xác nhận đăng xuất
 
-alt#Gold #LightPink Người dùng hủy đăng xuất
+alt Người dùng hủy đăng xuất
 	User -> Browser: Chọn "Cancel"
 	Browser --> User: Tắt hộp thoại xác nhận
-else #LightGreen Người dùng xác nhận đăng xuất
+else Người dùng xác nhận đăng xuất
 	User -> Browser: Chọn "Sign out"
 	Browser -> App++: POST /api/auth/sign-out
 	App -> Sessions++: Xóa phiên đăng nhập hiện tại

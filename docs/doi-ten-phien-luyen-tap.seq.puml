@@ -15,16 +15,16 @@ User -> Browser++: Chọn "Rename" trong menu tác vụ\ncủa phiên luyện t�
 Browser --> User: Hiển thị hộp thoại đổi tên
 User -> Browser: Nhập tên mới
 
-alt#Gold #LightPink Người dùng hủy đổi tên
+alt Người dùng hủy đổi tên
 	User -> Browser: Chọn "Cancel"
-else #LightGreen Người dùng nhấn "Save"
+else Người dùng nhấn "Save"
 	Browser -> App++: Gọi change-session-name(practiceSessionId, newName)
 	App -> App: Kiểm tra dữ liệu tên mới nhập
 
-	alt#Gold #LightPink Tên mới không hợp lệ
+	alt Tên mới không hợp lệ
 		App --> Browser--: Trả về thông báo dữ liệu không hợp lệ
 		Browser --> User: Ở lại hộp thoại đổi tên
-	else #LightGreen Tên mới hợp lệ
+	else Tên mới hợp lệ
 		App -> PracticeSessions++: Đổi tên phiên luyện tập
 		PracticeSessions -> DB++: Cập nhật tên mới\n(kèm kiểm tra quyền sở hữu)
 		DB --> PracticeSessions--: Tên mới đã được lưu

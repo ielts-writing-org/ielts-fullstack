@@ -23,10 +23,10 @@ Users -> DB++: Truy vấn người dùng theo thư điện tử
 DB --> Users--: Kết quả tra cứu
 Users --> App--: Kết quả tra cứu
 
-alt#Gold #LightPink Thư điện tử không thuộc tài khoản nào
+alt Thư điện tử không thuộc tài khoản nào
 	App --> Browser--: Trả về kết quả chung
 	Browser --> User: Hiển thị thông báo kiểm tra thư điện tử
-else #LightGreen Thư điện tử thuộc tài khoản đã đăng ký
+else Thư điện tử thuộc tài khoản đã đăng ký
 	App -> Verifications++: Tạo mã xác thực kèm thời hạn 10 phút
 	Verifications -> DB++: Lưu mã xác thực
 	DB --> Verifications--: Mã đã được lưu
@@ -44,10 +44,10 @@ Verifications -> DB++: Truy vấn mã xác thực
 DB --> Verifications--: Kết quả tra cứu
 Verifications --> App--: Kết quả tra cứu
 
-alt#Gold #LightPink Mã xác thực hết hạn hoặc không hợp lệ khi mở liên kết
+alt Mã xác thực hết hạn hoặc không hợp lệ khi mở liên kết
 	App --> Browser--: Trả về lỗi mã xác thực
 	Browser --> User: Thông báo liên kết hết hạn hoặc không hợp lệ
-else #LightGreen Mã xác thực hợp lệ
+else Mã xác thực hợp lệ
 	App --> Browser--: Trả về kết quả hợp lệ
 	Browser --> User: Hiển thị hộp thoại nhập mật khẩu mới
 	User -> Browser: Nhập mật khẩu mới (ít nhất 8 ký tự)\nvà nhấn "Reset password"
@@ -57,10 +57,10 @@ else #LightGreen Mã xác thực hợp lệ
 	DB --> Verifications--: Kết quả tra cứu
 	Verifications --> App--: Kết quả tra cứu
 
-	alt#Gold #LightPink Mã xác thực hết hạn hoặc không hợp lệ khi đổi mật khẩu
+	alt Mã xác thực hết hạn hoặc không hợp lệ khi đổi mật khẩu
 		App --> Browser--: Trả về lỗi mã xác thực
 		Browser --> User: Thông báo liên kết hết hạn hoặc không hợp lệ
-	else #LightGreen Mã xác thực hợp lệ khi đổi mật khẩu
+	else Mã xác thực hợp lệ khi đổi mật khẩu
 		App -> Users++: Lưu mật khẩu mới
 		Users -> DB++: Cập nhật mật khẩu mới
 		DB --> Users--: Mật khẩu đã được lưu

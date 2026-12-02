@@ -16,9 +16,9 @@ App -> DB++: Truy vấn các phiên luyện tập khớp tiêu chí đã chọn
 DB --> App--: Danh sách phiên luyện tập khớp và tổng số trang
 App --> Browser--: Trả về kết quả lọc (200)
 
-alt#Gold #LightPink Không có phiên luyện tập nào khớp tiêu chí đã chọn
+alt Không có phiên luyện tập nào khớp tiêu chí đã chọn
 	Browser --> User: Hiển thị thông báo không có phiên luyện tập khớp\nkèm nút xóa bộ lọc
-else #LightGreen Có phiên luyện tập khớp tiêu chí đã chọn
+else Có phiên luyện tập khớp tiêu chí đã chọn
 	Browser --> User: Hiển thị các phiên luyện tập khớp tiêu chí\nđã chọn, được phân trang
 end
 deactivate Browser

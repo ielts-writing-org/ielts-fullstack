@@ -26,14 +26,14 @@ App --> Browser--: Chuyển hướng người dùng đến\ntrang đăng nhập 
 
 Browser -> GitHub++: GET github.com/login/oauth/authorize
 
-opt#Gold Chưa đăng nhập GitHub
+opt Chưa đăng nhập GitHub
 	GitHub --> Browser: Hiển thị trang đăng nhập
 	User -> Browser: Nhập thông tin đăng nhập GitHub
 	Browser -> GitHub: Gửi thông tin đăng nhập
 	GitHub -> GitHub: Xác thực thông tin đăng nhập
 end
 
-opt#Gold Chưa cấp quyền trước đó
+opt Chưa cấp quyền trước đó
 	GitHub --> Browser: Hiển thị trang cấp quyền
 	User -> Browser: Cấp quyền cho phép hệ thống\ntruy cập thông tin tài khoản GitHub
 	Browser -> GitHub: Chấp nhận cấp quyền
@@ -49,9 +49,9 @@ DB --> Verifications--: Bản ghi state hợp lệ
 Verifications --> App--: Kết quả xác thực state
 destroy Verifications
 
-alt#Gold #LightPink State không hợp lệ hoặc đã hết hạn
+alt State không hợp lệ hoặc đã hết hạn
 	App --> Browser: Thông báo dữ liệu không hợp lệ
-else #LightGreen State hợp lệ
+else State hợp lệ
 	App -> GitHub++: Lấy thông tin người dùng từ GitHub
 	GitHub --> App--: Thông tin người dùng
 
@@ -60,7 +60,7 @@ else #LightGreen State hợp lệ
 	DB --> Accounts--: Kết quả tra cứu
 	Accounts --> App--: Kết quả tra cứu
 
-	opt#Gold Chưa có tài khoản
+	opt Chưa có tài khoản
 		App -> Users++: Tạo người dùng
 		Users -> DB++: Lưu người dùng
 		DB --> Users--: Người dùng đã được lưu
@@ -75,9 +75,9 @@ else #LightGreen State hợp lệ
 		Accounts --> App--: Liên kết tài khoản đã được tạo
 	end
 
-	alt#Gold #LightPink Tài khoản bị cấm
+	alt Tài khoản bị cấm
 		App --> Browser: Thông báo tài khoản bị cấm
-	else #LightGreen Tài khoản hợp lệ
+	else Tài khoản hợp lệ
 		App -> Sessions++: Tạo phiên đăng nhập
 		Sessions -> DB++: Lưu phiên đăng nhập
 		DB --> Sessions--: Phiên đã được lưu

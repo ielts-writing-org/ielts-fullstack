@@ -20,10 +20,10 @@ Verifications -> DB++: Tra cứu mã xác minh
 DB --> Verifications--: Kết quả tra cứu
 Verifications --> App--: Kết quả kiểm tra
 
-alt#Gold #LightPink Liên kết hết hạn hoặc không hợp lệ
+alt Liên kết hết hạn hoặc không hợp lệ
 	App --> Browser--: Chuyển hướng về trang đăng nhập kèm lỗi
 	Browser --> User: Hiển thị hộp thoại "Email verification failed"
-else #LightGreen Liên kết còn hiệu lực
+else Liên kết còn hiệu lực
 	App -> Users++: Đánh dấu thư điện tử đã xác minh
 	Users -> DB++: Cập nhật trạng thái xác minh
 	DB --> Users--: Đã cập nhật

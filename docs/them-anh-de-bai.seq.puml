@@ -18,10 +18,10 @@ User -> Browser: Chọn tệp ảnh từ máy người dùng
 Browser -> App++: Gửi tệp ảnh đến hệ thống
 App -> App: Kiểm tra định dạng và kích thước ảnh
 
-alt#Gold #LightPink Tệp ảnh không hợp lệ
+alt Tệp ảnh không hợp lệ
 	App --> Browser--: Trả về thông báo ảnh không hợp lệ
 	Browser --> User: Hiển thị hộp thoại "Cannot upload image"\nkèm thông báo lỗi
-else #LightGreen Tệp ảnh hợp lệ
+else Tệp ảnh hợp lệ
 	App -> App: Nén ảnh sang định dạng webp
 	App -> Bucket++: Lưu ảnh đã nén vào kho lưu trữ
 	Bucket --> App--: Ảnh đã được lưu

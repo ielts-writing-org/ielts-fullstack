@@ -16,18 +16,18 @@ User -> Browser++: Chọn "Edit" cho một đề bài của chính người dùn
 Browser --> User: Hiển thị hộp thoại sửa đề bài
 User -> Browser: Sửa thể loại phụ, nội dung đề bài hoặc ảnh đề bài
 
-alt#Gold #LightPink Người dùng hủy sửa đề bài
+alt Người dùng hủy sửa đề bài
 	User -> Browser: Chọn "Cancel"
 	Browser --> User: Đóng hộp thoại
-else #LightGreen Người dùng nhấn "Save changes"
+else Người dùng nhấn "Save changes"
 	Browser -> Browser: Kiểm tra dữ liệu nhập
 
-	alt#Gold #LightPink Dữ liệu đề bài không hợp lệ
+	alt Dữ liệu đề bài không hợp lệ
 		Browser --> User: Hiển thị thông báo lỗi dưới các trường nhập
-	else #LightGreen Dữ liệu đề bài hợp lệ
+	else Dữ liệu đề bài hợp lệ
 		Browser -> App++: Gửi form cập nhật đề bài
 
-		opt#Gold Có ảnh mới
+		opt Có ảnh mới
 			App -> Bucket++: Lưu ảnh mới vào kho lưu trữ
 			Bucket --> App--: Ảnh mới đã được lưu
 		end
@@ -37,7 +37,7 @@ else #LightGreen Người dùng nhấn "Save changes"
 		DB --> Tasks--: Đề bài đã được cập nhật
 		Tasks --> App--: Cập nhật thành công
 
-		opt#Gold Có ảnh cũ bị thay thế
+		opt Có ảnh cũ bị thay thế
 			App -> Bucket++: Xóa ảnh cũ khỏi kho lưu trữ
 			Bucket --> App--: Ảnh cũ đã được xóa
 		end

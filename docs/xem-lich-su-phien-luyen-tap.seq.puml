@@ -16,9 +16,9 @@ App -> DB++: Truy vấn danh sách phiên luyện tập của người dùng\nth
 DB --> App--: Danh sách phiên luyện tập và tổng số trang
 App --> Browser--: Trả về trang lịch sử phiên luyện tập (200)
 
-alt#Gold #LightPink Người dùng chưa có phiên luyện tập nào
+alt Người dùng chưa có phiên luyện tập nào
 	Browser --> User: Hiển thị thông báo chưa có phiên luyện tập\nkèm nút bắt đầu luyện tập mới
-else #LightGreen Người dùng có phiên luyện tập
+else Người dùng có phiên luyện tập
 	Browser --> User: Hiển thị danh sách lịch sử các phiên luyện tập\ncó phân trang
 end
 deactivate Browser

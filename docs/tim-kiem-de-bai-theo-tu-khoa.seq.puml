@@ -16,9 +16,9 @@ App -> DB++: Truy vấn đề bài khớp từ khóa\ntheo nội dung hoặc th�
 DB --> App--: Danh sách đề bài khớp và tổng số trang
 App --> Browser--: Trả về kết quả tìm kiếm (200)
 
-alt#Gold #LightPink Không có đề bài nào khớp từ khóa
+alt Không có đề bài nào khớp từ khóa
 	Browser --> User: Hiển thị thông báo không có đề bài khớp\nkèm nút xóa bộ lọc
-else #LightGreen Có đề bài khớp từ khóa
+else Có đề bài khớp từ khóa
 	Browser --> User: Hiển thị danh sách đề bài khớp từ khóa\ncó phân trang
 end
 deactivate Browser

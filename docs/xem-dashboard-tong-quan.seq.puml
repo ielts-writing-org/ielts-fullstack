@@ -19,7 +19,7 @@ DB --> Profiles--: bandTarget
 Profiles --> App--: Mục tiêu điểm số
 App --> Browser--: Trả về trang chủ (200)
 
-opt#Gold Người dùng chưa đặt mục tiêu
+opt Người dùng chưa đặt mục tiêu
 	Browser --> User: Hiển thị hộp thoại bật lên có thanh\ntrượt lựa chọn điểm số và nút lưu
 	User -> Browser: Chọn điểm số phù hợp và nhấn "Save"
 	Browser -> App++: Gọi remote save-band-target(bandTarget)

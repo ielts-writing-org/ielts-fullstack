@@ -18,20 +18,20 @@ User -> Browser++: Nhập thư điện tử và mật khẩu trên trang đăng 
 User -> Browser: Nhấn "Sign in"
 Browser -> Browser: Kiểm tra định dạng, yêu cầu\ncủa thông tin đăng nhập
 
-alt#Gold #LightPink Thông tin đăng nhập không hợp lệ
+alt Thông tin đăng nhập không hợp lệ
 	Browser --> User: Hiển thị thông báo lỗi dưới ô nhập thông tin
-else #LightGreen Thông tin đăng nhập hợp lệ
+else Thông tin đăng nhập hợp lệ
 	Browser -> App++: Kiểm tra thông tin đăng nhập
 	App -> Users++: Tra cứu người dùng theo thư điện tử
 	Users -> DB++: Truy vấn người dùng và tài khoản mật khẩu
 	DB --> Users--: Thông tin người dùng
 	Users --> App--: Thông tin người dùng
 
-	alt#Gold #LightPink Thông tin đăng nhập không đúng
+	alt Thông tin đăng nhập không đúng
 		App --> Browser--: Trả về lỗi đăng nhập
 		Browser --> User: Hiển thị hộp thoại "Unable to sign in"\nthông báo tài khoản không đúng
-	else #LightGreen Thông tin đăng nhập đúng
-		alt#Gold #LightPink Thư điện tử chưa được xác minh
+	else Thông tin đăng nhập đúng
+		alt Thư điện tử chưa được xác minh
 			App -> Verifications++: Tạo thư xác minh email
 			Verifications -> DB++: Lưu mã xác minh kèm thời hạn 10 phút
 			DB --> Verifications--: Mã đã được lưu
@@ -40,7 +40,7 @@ else #LightGreen Thông tin đăng nhập hợp lệ
 			Email --> App--: Đã gửi
 			App --> Browser--: Trả về kết quả cần xác minh
 			Browser --> User: Thông báo cần xác minh
-		else #LightGreen Thư điện tử đã được xác minh
+		else Thư điện tử đã được xác minh
 			App -> Sessions++: Tạo phiên đăng nhập
 			Sessions -> DB++: Lưu phiên đăng nhập
 			DB --> Sessions--: Phiên đã được lưu

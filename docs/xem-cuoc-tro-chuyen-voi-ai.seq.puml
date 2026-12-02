@@ -16,9 +16,9 @@ App -> DB++: Truy vấn phiên luyện tập kèm\nlịch sử trò chuyện v�
 DB --> App--: Phiên luyện tập và danh sách tin nhắn
 App --> Browser--: Trả về trang luyện tập (200)
 
-alt#Gold #LightPink Người dùng chưa có tin nhắn trò chuyện
+alt Người dùng chưa có tin nhắn trò chuyện
 	Browser --> User: Hiển thị trạng thái trống\nkèm gợi ý câu hỏi mẫu
-else #LightGreen Người dùng đã có tin nhắn trò chuyện
+else Người dùng đã có tin nhắn trò chuyện
 	Browser --> User: Hiển thị danh sách tin nhắn\ntrò chuyện với AI
 end
 deactivate Browser

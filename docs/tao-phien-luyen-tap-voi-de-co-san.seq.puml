@@ -15,10 +15,10 @@ User -> Browser++: Chọn luyện tập cho một đề bài\ntrong danh sách �
 Browser --> User: Hiển thị hộp thoại thiết lập luyện tập
 User -> Browser: Chọn kiểu luyện tập
 
-alt#Gold #LightPink Người dùng hủy tạo phiên luyện tập
+alt Người dùng hủy tạo phiên luyện tập
 	User -> Browser: Chọn "Cancel"
 	Browser --> User: Đóng hộp thoại
-else #LightGreen Người dùng nhấn "Start practice"
+else Người dùng nhấn "Start practice"
 	Browser -> App++: Gọi create-practice(taskId, loại luyện tập)
 	App -> PracticeSessions++: Tạo phiên luyện tập mới với đề bài đã chọn
 	PracticeSessions -> DB++: Lưu phiên luyện tập mới

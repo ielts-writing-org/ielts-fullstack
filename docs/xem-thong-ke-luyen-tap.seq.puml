@@ -16,7 +16,7 @@ App -> DB++: Truy vấn thống kê luyện tập: tổng số phiên luyện t�
 DB --> App--: Dữ liệu thống kê
 App --> Browser--: Trả về trang thống kê luyện tập (200)
 
-opt#Gold Có dữ liệu tiến độ luyện tập
+opt Có dữ liệu tiến độ luyện tập
 	Browser --> User: Hiển thị biểu đồ tiến độ luyện tập
 end
 Browser --> User: Hiển thị thẻ thống kê luyện tập

@@ -16,9 +16,9 @@ App -> DB++: Truy vấn phiên luyện tập kèm đánh giá của AI
 DB --> App--: Phiên luyện tập và đánh giá
 App --> Browser--: Trả về trang luyện tập (200)
 
-alt#Gold #LightPink Phiên luyện tập chưa có đánh giá
+alt Phiên luyện tập chưa có đánh giá
 	Browser --> User: Hiển thị màn hình yêu cầu chuẩn bị\nkèm danh sách điều kiện đánh giá
-else #LightGreen Phiên luyện tập đã có đánh giá
+else Phiên luyện tập đã có đánh giá
 	Browser --> User: Hiển thị điểm tổng và chi tiết 4 tiêu chí
 end
 deactivate Browser

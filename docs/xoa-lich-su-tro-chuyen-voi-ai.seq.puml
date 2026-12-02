@@ -14,10 +14,10 @@ database "Cơ sở dữ liệu" as DB
 User -> Browser++: Chọn "Clear all messages" trong khung trò chuyện
 Browser --> User: Hiển thị hộp thoại xác nhận xóa
 
-alt#Gold #LightPink Người dùng hủy xóa
+alt Người dùng hủy xóa
 	User -> Browser: Chọn "Cancel"
 	Browser --> User: Đóng hộp thoại xác nhận
-else #LightGreen Người dùng xác nhận xóa
+else Người dùng xác nhận xóa
 	User -> Browser: Nhấn "Clear"
 	Browser -> App++: Gọi clear-chat-messages(practiceSessionId)
 	App -> ChatMessages++: Xóa toàn bộ tin nhắn của phiên luyện tập

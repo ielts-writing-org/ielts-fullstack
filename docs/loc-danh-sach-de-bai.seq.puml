@@ -16,9 +16,9 @@ App -> DB++: Truy vấn đề bài khớp tiêu chí đã chọn
 DB --> App--: Danh sách đề bài khớp và tổng số trang
 App --> Browser--: Trả về kết quả lọc (200)
 
-alt#Gold #LightPink Không có đề bài nào khớp tiêu chí đã chọn
+alt Không có đề bài nào khớp tiêu chí đã chọn
 	Browser --> User: Hiển thị thông báo không có đề bài khớp\nkèm nút xóa bộ lọc
-else #LightGreen Có đề bài khớp tiêu chí đã chọn
+else Có đề bài khớp tiêu chí đã chọn
 	Browser --> User: Hiển thị danh sách đề bài khớp tiêu chí\nđã chọn, có phân trang
 end
 deactivate Browser

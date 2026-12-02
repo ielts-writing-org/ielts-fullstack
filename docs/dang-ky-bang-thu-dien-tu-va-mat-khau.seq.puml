@@ -19,21 +19,21 @@ User -> Browser++: Chọn tab "Sign up", nhập tên, thư điện tử,\nmật 
 User -> Browser: Nhấn "Create account"
 Browser -> Browser: Kiểm tra dữ liệu nhập
 
-alt#Gold #LightPink Dữ liệu đăng ký không hợp lệ
+alt Dữ liệu đăng ký không hợp lệ
 	Browser --> User: Hiển thị hộp thoại "Unable to sign up"\nkèm thông báo lỗi tương ứng
-else #LightGreen Dữ liệu đăng ký hợp lệ
+else Dữ liệu đăng ký hợp lệ
 	Browser -> App++: Gọi sign-up(tên, thư điện tử, mật khẩu)
 	App -> Users++: Kiểm tra người dùng theo thư điện tử
 	Users -> DB++: Truy vấn người dùng theo thư điện tử
 	DB --> Users--: Kết quả tra cứu
 	Users --> App--: Kết quả tra cứu
 
-	alt#Gold #LightPink Thư điện tử đã được đăng ký trước đó
+	alt Thư điện tử đã được đăng ký trước đó
 		App -> Email++: Gửi thư thông báo đến chủ thư điện tử\nvề hành vi đăng ký trùng (bất đồng bộ)
 		Email --> App--: Đã gửi
 		App --> Browser--: Trả về phản hồi chung\n(không tiết lộ thư điện tử đã tồn tại)
 		Browser --> User: Hiển thị phản hồi chung "kiểm tra thư điện tử"
-	else #LightGreen Thư điện tử chưa được đăng ký
+	else Thư điện tử chưa được đăng ký
 		App -> Users++: Tạo người dùng mới
 		Users -> DB++: Lưu người dùng
 		DB --> Users--: Người dùng đã được lưu
@@ -57,10 +57,5 @@ else #LightGreen Dữ liệu đăng ký hợp lệ
 	end
 end
 deactivate Browser
-
-note over Browser
-	Người dùng vẫn ở trạng thái chưa đăng nhập;
-	phiên đăng nhập chỉ được tạo sau khi xác minh thư điện tử
-end note
 
 @enduml

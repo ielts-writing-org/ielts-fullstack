@@ -16,9 +16,9 @@ App -> DB++: Truy vấn danh sách đề bài của chính người dùng\nvà �
 DB --> App--: Danh sách đề bài và tổng số trang
 App --> Browser--: Trả về trang Tasks (200)
 
-alt#Gold #LightPink Danh sách chưa có đề bài
+alt Danh sách chưa có đề bài
 	Browser --> User: Hiển thị thông báo chưa có đề bài\nkèm nút tạo đề bài đầu tiên
-else #LightGreen Danh sách đã có đề bài
+else Danh sách đã có đề bài
 	Browser --> User: Hiển thị danh sách đề bài có phân trang\n(loại đề bài, một phần đề bài, thời gian tạo đề,\ntrạng thái đã luyện tập và điểm cao nhất nếu có)
 end
 deactivate Browser

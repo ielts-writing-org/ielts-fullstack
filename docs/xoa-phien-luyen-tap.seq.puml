@@ -14,9 +14,9 @@ database "Cơ sở dữ liệu" as DB
 User -> Browser++: Chọn "Delete" trong menu tác vụ\ncủa phiên luyện tập trên trang History
 Browser --> User: Hiển thị hộp thoại xác nhận xóa
 
-alt#Gold #LightPink Người dùng hủy xóa
+alt Người dùng hủy xóa
 	User -> Browser: Chọn "Cancel"
-else #LightGreen Người dùng xác nhận xóa
+else Người dùng xác nhận xóa
 	User -> Browser: Nhấn "Delete" trong hộp thoại xác nhận
 	Browser -> App++: Gọi delete-practice-session(practiceSessionId)
 	App -> PracticeSessions++: Xóa phiên luyện tập
