@@ -13,7 +13,7 @@ entity "evaluations" as Evaluations
 database "Cơ sở dữ liệu" as DB
 
 User -> Browser++: Nhấn nút đánh giá trong tab "Evaluation"
-Browser -> Browser: Kiểm tra điều kiện: đề bài 15 đến 85 từ;\nbài viết 120 đến 220 từ (Task 1) hoặc 220 đến 320 từ (Task 2);\nảnh bắt buộc với Task 1
+Browser -> Browser: Kiểm tra điều kiện: đề bài 10 đến 85 từ;\nbài viết 120 đến 220 từ (Task 1) hoặc 220 đến 320 từ (Task 2);\nảnh bắt buộc với Task 1
 
 alt Điều kiện chưa đạt
 	Browser --> User: Hiển thị hộp thoại "Validation failed"\nkèm danh sách lỗi

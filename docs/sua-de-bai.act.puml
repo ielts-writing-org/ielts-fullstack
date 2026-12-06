@@ -10,7 +10,7 @@ start
 :Hiển thị hộp thoại sửa đề bài\n(loại đề bài không thể thay đổi);
 
 |Tác nhân chính|
-:Sửa thể loại phụ, nội dung đề bài (15 đến 85 từ)\nhoặc ảnh đề bài;
+:Sửa thể loại phụ, nội dung đề bài (10 đến 85 từ)\nhoặc ảnh đề bài;
 
 if (Nhấn "Save changes"?) then (Có)
 	|Hệ thống|

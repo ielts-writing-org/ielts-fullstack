@@ -74,7 +74,7 @@ export function getTaskSubcategoryLabel(subcategory: TaskSubcategory<TaskCategor
 // --- Prompt ---
 
 export function getPromptAcceptableWordCount(): [number, number] {
-	return [15, 85];
+	return [10, 85];
 }
 
 const [PROMPT_MIN_WORDS, PROMPT_MAX_WORDS] = getPromptAcceptableWordCount();

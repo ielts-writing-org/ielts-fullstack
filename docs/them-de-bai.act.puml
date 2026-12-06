@@ -10,7 +10,7 @@ start
 :Hiển thị hộp thoại thêm đề bài;
 
 |Tác nhân chính|
-:Nhập loại đề bài, thể loại phụ (nếu có),\nnội dung đề bài (15 đến 85 từ)\nvà ảnh đề bài (nếu là Task 1);
+:Nhập loại đề bài, thể loại phụ (nếu có),\nnội dung đề bài (10 đến 85 từ)\nvà ảnh đề bài (nếu là Task 1);
 
 if (Nhấn "Save task"?) then (Có)
 	|Hệ thống|
