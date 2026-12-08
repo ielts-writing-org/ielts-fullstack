@@ -127,8 +127,8 @@ test("shows the readiness checklist with word counts for Task 2", async () => {
 	const { container } = await mount({ category: "2", prompt: words(20), response: words(3) });
 
 	expect(container.textContent).toContain("Get your band score");
-	expect(container.textContent).toContain("Write prompt between 15 and 85 words");
-	expect(container.textContent).toContain("20 / 15");
+	expect(container.textContent).toContain("Write prompt between 10 and 85 words");
+	expect(container.textContent).toContain("20 / 10");
 	expect(container.textContent).toContain("Write response between 220 and 320 words");
 	expect(container.textContent).toContain("3 / 220");
 
@@ -189,6 +189,40 @@ test("evaluates a Task 1 essay from the streamed AI JSON and persists the result
 		evaluation: task1Evaluation
 	});
 	expect(evaluateButton(container).textContent).toContain("Re-evaluate");
+});
+
+test("displays the overall band recomputed from the streamed criterion bands", async () => {
+	const misgraded: Evaluation = {
+		taskCategory: "1",
+		summary: "A clear visual report.",
+		estimatedBand: 7,
+		criteria: {
+			taskAchievement: criterion(6),
+			coherenceAndCohesion: criterion(6),
+			lexicalResource: criterion(7),
+			grammaticalRangeAndAccuracy: criterion(7)
+		}
+	};
+	const json = JSON.stringify(misgraded);
+	const fetchMock = vi.fn(async () => sseResponse([json.slice(0, 60), json.slice(60)]));
+	vi.stubGlobal("fetch", fetchMock);
+
+	const { container } = await mount({
+		category: "1",
+		prompt: words(20),
+		response: words(160),
+		imageName: "018f3a2b-4c5d-7e8f-9a0b-1c2d3e4f5a6b.webp"
+	});
+
+	await userEvent.click(evaluateButton(container));
+	await vi.waitFor(() => expect(saveEvaluation).toHaveBeenCalledTimes(1), { timeout: 5000 });
+
+	const band = container.querySelector<HTMLElement>('[aria-label="Estimated band"]')!;
+	expect(band.getAttribute("aria-valuenow")).toBe("6.5");
+	expect(saveEvaluation).toHaveBeenCalledWith({
+		practiceSessionId: "session-2",
+		evaluation: { ...misgraded, estimatedBand: 6.5 }
+	});
 });
 
 test("renders a previously saved evaluation without calling the AI again", async () => {

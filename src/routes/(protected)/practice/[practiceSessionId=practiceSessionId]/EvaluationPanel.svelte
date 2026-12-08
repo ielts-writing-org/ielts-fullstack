@@ -5,7 +5,11 @@
 	import type { Evaluation, EvaluationCriterion } from "#lib/domain/evaluation.ts";
 	import type { PracticeSessionContext } from "#lib/domain/practice-session.ts";
 	import { openModal } from "#lib/components/Modal.svelte";
-	import { getBandPercentage } from "#lib/domain/evaluation.ts";
+	import {
+		computeTaskBand,
+		getBandPercentage,
+		roundToNearestHalfBand
+	} from "#lib/domain/evaluation.ts";
 	import { getResponseAcceptableWordCount } from "#lib/domain/task.ts";
 	import { countWords } from "#lib/domain/text-stats.ts";
 	import type { Criteria } from "#lib/domain/evaluation.ts";
@@ -135,6 +139,13 @@
 		return weakest?.key ?? null;
 	}
 
+	function recalculatedStreamedBand(evaluation: Evaluation): number | null {
+		const bands = Object.values(evaluation.criteria).map((criterion) => criterion.band);
+		return bands.every((band) => band > 0)
+			? roundToNearestHalfBand(computeTaskBand(evaluation.criteria))
+			: null;
+	}
+
 	async function handleEvaluate() {
 		let oldEvaluation;
 
@@ -194,9 +205,11 @@
 				if (stack.length === 1 && key === "summary") {
 					current.summary = value as Evaluation["summary"];
 				} else if (stack.length === 1 && key === "estimatedBand") {
-					current.estimatedBand = value as Evaluation["estimatedBand"];
+					current.estimatedBand =
+						recalculatedStreamedBand(current) ?? (value as Evaluation["estimatedBand"]);
 				} else if (stack.length === 2 && stack[1]?.key === "criteria" && isCriteriaKey(key)) {
 					assignCriterion(current, key, value as EvaluationCriterion);
+					current.estimatedBand = recalculatedStreamedBand(current) ?? current.estimatedBand;
 				}
 			};
 
@@ -295,9 +308,9 @@
 							<div
 								class={[
 									"radial-progress text-3xl font-bold",
-									props.bandTarget && estimatedBand >= props.bandTarget
-										? "text-success"
-										: "text-warning"
+									props.bandTarget && estimatedBand < props.bandTarget
+										? "text-warning"
+										: "text-success"
 								]}
 								style:--value={getBandPercentage(estimatedBand)}
 								role="progressbar"
