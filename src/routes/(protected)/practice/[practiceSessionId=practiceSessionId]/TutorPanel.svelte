@@ -90,9 +90,9 @@
 			<span
 				class={[
 					"ms-1 badge badge-xs font-semibold",
-					estimatedBand >= 7.5 && "badge-success",
-					estimatedBand >= 5.5 && estimatedBand < 7.5 && "badge-warning",
-					estimatedBand < 5.5 && "badge-error"
+					profileQuery.current?.bandTarget && estimatedBand < profileQuery.current?.bandTarget
+						? "badge-warning"
+						: "badge-success"
 				]}>
 				{estimatedBand.toFixed(1)}
 			</span>
