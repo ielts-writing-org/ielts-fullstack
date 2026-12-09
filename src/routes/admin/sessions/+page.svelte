@@ -86,8 +86,10 @@
 </div>
 {#if message}<div class="mt-4 alert alert-success" role="status">{message}</div>{/if}
 {#if loadError}<div class="mt-4 alert alert-error" role="alert">
-		{loadError}<button class="btn btn-sm" onclick={() => void load()}>Retry</button>
-	</div>{/if}
+		{loadError}
+		<button class="btn btn-sm" onclick={() => void load()}>Retry</button>
+	</div>
+{/if}
 
 <section class="admin-panel p-4 sm:p-5" aria-label="Session filters">
 	<div class="mb-4">
@@ -97,87 +99,99 @@
 		</p>
 	</div>
 	<div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
-		<label class="admin-field sm:col-span-2 xl:col-span-1"
-			><span class="admin-field-label">Search</span><input
+		<label class="admin-field sm:col-span-2 xl:col-span-1">
+			<span class="admin-field-label">Search</span>
+			<input
 				class="input-bordered input w-full"
 				type="search"
 				placeholder="Title, user, or prompt"
 				bind:value={search}
-				oninput={filterChanged} /></label>
-		<label class="admin-field"
-			><span class="admin-field-label">Task</span><select
-				class="select-bordered select w-full"
-				bind:value={category}
-				onchange={filterChanged}
-				><option value="all">All tasks</option><option value="1">Task 1</option><option value="2"
-					>Task 2</option
-				></select
-			></label>
-		<label class="admin-field"
-			><span class="admin-field-label">Practice mode</span><select
-				class="select-bordered select w-full"
-				bind:value={type}
-				onchange={filterChanged}
-				><option value="all">All modes</option><option value="free">Free</option><option
-					value="timed">Timed</option
-				></select
-			></label>
-		<label class="admin-field"
-			><span class="admin-field-label">Evaluation</span><select
+				oninput={filterChanged} />
+		</label>
+		<label class="admin-field">
+			<span class="admin-field-label">Task</span>
+			<select class="select-bordered select w-full" bind:value={category} onchange={filterChanged}>
+				<option value="all">All tasks</option>
+				<option value="1">Task 1</option>
+				<option value="2">Task 2</option>
+			</select>
+		</label>
+		<label class="admin-field">
+			<span class="admin-field-label">Practice mode</span>
+			<select class="select-bordered select w-full" bind:value={type} onchange={filterChanged}>
+				<option value="all">All modes</option>
+				<option value="free">Free</option>
+				<option value="timed">Timed</option>
+			</select>
+		</label>
+		<label class="admin-field">
+			<span class="admin-field-label">Evaluation</span>
+			<select
 				class="select-bordered select w-full"
 				bind:value={evaluation}
-				onchange={filterChanged}
-				><option value="all">All evaluation states</option><option value="evaluated"
-					>Evaluated</option
-				><option value="unevaluated">Not evaluated</option></select
-			></label>
-		<label class="admin-field"
-			><span class="admin-field-label">Date range</span><select
-				class="select-bordered select w-full"
-				bind:value={days}
-				onchange={filterChanged}
-				><option value="all">Any time</option><option value="7">Last 7 days</option><option
-					value="30">Last 30 days</option
-				><option value="90">Last 90 days</option></select
-			></label>
+				onchange={filterChanged}>
+				<option value="all">All evaluation states</option>
+				<option value="evaluated">Evaluated</option>
+				<option value="unevaluated">Not evaluated</option>
+			</select>
+		</label>
+		<label class="admin-field">
+			<span class="admin-field-label">Date range</span>
+			<select class="select-bordered select w-full" bind:value={days} onchange={filterChanged}>
+				<option value="all">Any time</option>
+				<option value="7">Last 7 days</option>
+				<option value="30">Last 30 days</option>
+				<option value="90">Last 90 days</option>
+			</select>
+		</label>
 	</div>
 </section>
 
 {#if loading}<div class="mt-4 alert" role="status">
-		<span class="loading loading-sm loading-spinner"></span>Loading sessions…
+		<span class="loading loading-sm loading-spinner"></span>
+		Loading sessions…
 	</div>
 {:else if data?.sessions.length}
 	<div class="admin-panel overflow-x-auto">
 		<table class="table min-w-225 table-zebra">
-			<thead
-				><tr
-					><th>Session</th><th>Owner</th><th>Task / mode</th><th>Evaluation</th><th>Started</th><th
-					></th
-					></tr
-				></thead>
-			<tbody
-				>{#each data.sessions as session (session.id)}
+			<thead>
+				<tr>
+					<th>Session</th>
+					<th>Owner</th>
+					<th>Task / mode</th>
+					<th>Evaluation</th>
+					<th>Started</th>
+					<th></th>
+				</tr>
+			</thead>
+			<tbody>
+				{#each data.sessions as session (session.id)}
 					<tr>
-						<td
-							><p class="max-w-64 truncate font-medium">{session.name}</p>
-							<p class="max-w-64 truncate text-xs text-base-content/60">{session.prompt}</p></td>
-						<td
-							><p>{session.ownerName}</p>
-							<p class="text-xs text-base-content/60">{session.ownerEmail}</p></td>
-						<td
-							><span class="badge badge-primary">Task {session.category}</span><span
-								class="ml-1 badge">{session.type}</span
-							></td>
+						<td>
+							<p class="max-w-64 truncate font-medium">{session.name}</p>
+							<p class="max-w-64 truncate text-xs text-base-content/60">{session.prompt}</p>
+						</td>
+						<td>
+							<p>{session.ownerName}</p>
+							<p class="text-xs text-base-content/60">{session.ownerEmail}</p>
+						</td>
+						<td>
+							<span class="badge badge-primary">Task {session.category}</span>
+							<span class="ml-1 badge">{session.type}</span>
+						</td>
 						<td>{session.evaluated ? `Band ${session.band ?? "—"}` : "Not evaluated"}</td>
 						<td class="text-xs whitespace-nowrap">{session.startedAt.toLocaleString()}</td>
-						<td
-							><button
+						<td>
+							<button
 								class="btn btn-outline btn-xs"
 								disabled={busy}
-								onclick={() => void openDetail(session.id)}>View</button
-							></td>
+								onclick={() => void openDetail(session.id)}>
+								View
+							</button>
+						</td>
 					</tr>
-				{/each}</tbody>
+				{/each}
+			</tbody>
 		</table>
 	</div>
 	<div class="mt-3 flex items-center justify-between text-sm">
@@ -189,19 +203,25 @@
 				onclick={() => {
 					page -= 1;
 					void load();
-				}}>Previous</button
-			><button
+				}}>
+				Previous
+			</button>
+			<button
 				class="btn join-item btn-sm"
 				disabled={page * pageSize >= data.total}
 				onclick={() => {
 					page += 1;
 					void load();
-				}}>Next</button>
+				}}>
+				Next
+			</button>
 		</div>
 	</div>
-{:else if !loading && !loadError}<div class="admin-panel p-8 text-center text-base-content/70">
+{:else if !loading && !loadError}
+	<div class="admin-panel p-8 text-center text-base-content/70">
 		No practice sessions match these filters.
-	</div>{/if}
+	</div>
+{/if}
 
 {#if detail}
 	<section class="admin-panel border-primary/20" aria-label="Practice session detail">
@@ -219,9 +239,12 @@
 					</p>
 				</div>
 				<div class="flex shrink-0 gap-2">
-					<button class="btn btn-ghost btn-sm" onclick={() => (detail = null)}>Close detail</button
-					><button class="btn btn-error btn-sm" disabled={busy} onclick={removeSession}
-						>Delete session</button>
+					<button class="btn btn-ghost btn-sm" onclick={() => (detail = null)}>
+						Close detail
+					</button>
+					<button class="btn btn-error btn-sm" disabled={busy} onclick={removeSession}>
+						Delete session
+					</button>
 				</div>
 			</div>
 			{#if detail.image}<img
@@ -248,15 +271,20 @@
 				<h3 class="mb-2 font-semibold">
 					AI Tutor conversation · {detail.messages.length} messages
 				</h3>
-				{#if detail.messages.length}<div class="flex max-h-80 flex-col gap-3 overflow-auto">
-						{#each detail.messages as message (message.id)}<article
-								class="rounded-xl bg-base-100 p-3 text-sm">
+				{#if detail.messages.length}
+					<div class="flex max-h-80 flex-col gap-3 overflow-auto">
+						{#each detail.messages as message (message.id)}
+							<article class="rounded-xl bg-base-100 p-3 text-sm">
 								<p class="mb-2 text-xs font-semibold text-base-content/60">
 									{message.from} · {message.createdAt.toLocaleString()}
 								</p>
 								<p class="leading-6 whitespace-pre-wrap">{message.message}</p>
-							</article>{/each}
-					</div>{:else}<p class="text-sm text-base-content/60">No tutor messages saved.</p>{/if}
+							</article>
+						{/each}
+					</div>
+				{:else}
+					<p class="text-sm text-base-content/60">No tutor messages saved.</p>
+				{/if}
 			</section>
 		</div>
 	</section>

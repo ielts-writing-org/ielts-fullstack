@@ -78,9 +78,12 @@
 	</section>
 {/if}
 
-{#if loadError}<div class="mt-4 alert alert-error" role="alert">
-		{loadError}<button class="btn btn-sm" onclick={() => void load()}>Retry</button>
-	</div>{/if}
+{#if loadError}
+	<div class="mt-4 alert alert-error" role="alert">
+		{loadError}
+		<button class="btn btn-sm" onclick={() => void load()}>Retry</button>
+	</div>
+{/if}
 <section class="admin-panel p-4 sm:p-5" aria-label="Telemetry filters">
 	<div class="mb-4">
 		<h2 class="font-semibold">Filter requests</h2>
@@ -89,83 +92,103 @@
 		</p>
 	</div>
 	<div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-[repeat(4,minmax(0,1fr))_auto] xl:items-end">
-		<label class="admin-field"
-			><span class="admin-field-label">Request type</span><select
-				class="select-bordered select w-full"
-				bind:value={kind}
-				onchange={filterChanged}
-				><option value="all">All request types</option><option value="grading">Grading</option
-				><option value="chat">AI Tutor</option></select
-			></label>
-		<label class="admin-field"
-			><span class="admin-field-label">Status</span><select
-				class="select-bordered select w-full"
-				bind:value={status}
-				onchange={filterChanged}
-				><option value="all">All statuses</option><option value="pending">Pending</option><option
-					value="success">Success</option
-				><option value="error">Error</option></select
-			></label>
-		<label class="admin-field"
-			><span class="admin-field-label">Model ID</span><input
+		<label class="admin-field">
+			<span class="admin-field-label">Request type</span>
+			<select class="select-bordered select w-full" bind:value={kind} onchange={filterChanged}>
+				<option value="all">All request types</option>
+				<option value="grading">Grading</option>
+				<option value="chat">AI Tutor</option>
+			</select>
+		</label>
+		<label class="admin-field">
+			<span class="admin-field-label">Status</span>
+			<select class="select-bordered select w-full" bind:value={status} onchange={filterChanged}>
+				<option value="all">All statuses</option>
+				<option value="pending">Pending</option>
+				<option value="success">Success</option>
+				<option value="error">Error</option>
+			</select>
+		</label>
+		<label class="admin-field">
+			<span class="admin-field-label">Model ID</span>
+			<input
 				class="input-bordered input w-full"
 				bind:value={model}
 				placeholder="Exact model id"
-				onkeydown={(event) => event.key === "Enter" && filterChanged()} /></label>
-		<label class="admin-field"
-			><span class="admin-field-label">Date range</span><select
-				class="select-bordered select w-full"
-				bind:value={days}
-				onchange={filterChanged}
-				><option value="7">Last 7 days</option><option value="30">Last 30 days</option><option
-					value="90">Last 90 days</option
-				><option value="365">Last 365 days</option></select
-			></label>
+				onkeydown={(event) => event.key === "Enter" && filterChanged()} />
+		</label>
+		<label class="admin-field">
+			<span class="admin-field-label">Date range</span>
+			<select class="select-bordered select w-full" bind:value={days} onchange={filterChanged}>
+				<option value="7">Last 7 days</option>
+				<option value="30">Last 30 days</option>
+				<option value="90">Last 90 days</option>
+				<option value="365">Last 365 days</option>
+			</select>
+		</label>
 		<button class="btn btn-outline" onclick={filterChanged}>Apply filters</button>
 	</div>
 </section>
 
 {#if loading}<div class="mt-4 alert" role="status">
-		<span class="loading loading-sm loading-spinner"></span>Loading request history…
+		<span class="loading loading-sm loading-spinner"></span>
+		Loading request history…
 	</div>
 {:else if data?.requests.length}
 	<div class="admin-panel overflow-x-auto">
 		<table class="table min-w-275 table-zebra">
-			<thead
-				><tr
-					><th>Request</th><th>Status</th><th>Model</th><th>Time / latency</th><th>Tokens</th><th
-						>Session</th
-					><th>Sanitized error</th></tr
-				></thead>
-			<tbody
-				>{#each data.requests as request (request.id)}
+			<thead>
+				<tr>
+					<th>Request</th>
+					<th>Status</th>
+					<th>Model</th>
+					<th>Time / latency</th>
+					<th>Tokens</th>
+					<th>Session</th>
+					<th>Sanitized error</th>
+				</tr>
+			</thead>
+			<tbody>
+				{#each data.requests as request (request.id)}
 					<tr>
-						<td
-							><span class="badge" class:badge-primary={request.kind === "grading"}
-								>{request.kind}</span>
+						<td>
+							<span class="badge" class:badge-primary={request.kind === "grading"}>
+								{request.kind}
+							</span>
 							<div class="mt-1 text-xs">{request.userName ?? "Deleted account"}</div>
-							{#if request.userEmail}<div class="text-xs text-base-content/60">
+							{#if request.userEmail}
+								<div class="text-xs text-base-content/60">
 									{request.userEmail}
-								</div>{/if}</td>
-						<td
-							><span
+								</div>
+							{/if}
+						</td>
+						<td>
+							<span
 								class="badge"
 								class:badge-success={request.status === "success"}
-								class:badge-error={request.status === "error"}>{request.status}</span
-							></td>
+								class:badge-error={request.status === "error"}>
+								{request.status}
+							</span>
+						</td>
 						<td class="max-w-56 text-xs break-all">{request.model}</td>
-						<td class="text-xs whitespace-nowrap"
-							>{time(request.startedAt)}
+						<td class="text-xs whitespace-nowrap">
+							{time(request.startedAt)}
 							<div>
 								{request.durationMs === null ? "—" : `${number(request.durationMs)} ms`}
-							</div></td>
-						<td class="text-xs whitespace-nowrap"
-							>In: {number(request.inputTokens)}<br />Out: {number(request.outputTokens)}</td>
+							</div>
+						</td>
+						<td class="text-xs whitespace-nowrap">
+							In: {number(request.inputTokens)}
+							<br />
+							Out: {number(request.outputTokens)}
+						</td>
 						<td class="max-w-36 text-xs break-all">{request.practiceSessionId ?? "—"}</td>
-						<td class="max-w-72 text-xs whitespace-normal text-error"
-							>{request.errorSummary ?? "—"}</td>
+						<td class="max-w-72 text-xs whitespace-normal text-error">
+							{request.errorSummary ?? "—"}
+						</td>
 					</tr>
-				{/each}</tbody>
+				{/each}
+			</tbody>
 		</table>
 	</div>
 	<div class="mt-3 flex items-center justify-between text-sm">
@@ -177,16 +200,22 @@
 				onclick={() => {
 					page -= 1;
 					void load();
-				}}>Previous</button
-			><button
+				}}>
+				Previous
+			</button>
+			<button
 				class="btn join-item btn-sm"
 				disabled={page * pageSize >= data.total}
 				onclick={() => {
 					page += 1;
 					void load();
-				}}>Next</button>
+				}}>
+				Next
+			</button>
 		</div>
 	</div>
-{:else if !loading && !loadError}<div class="admin-panel p-8 text-center text-base-content/70">
+{:else if !loading && !loadError}
+	<div class="admin-panel p-8 text-center text-base-content/70">
 		No AI telemetry matches this period. Historical requests are not reconstructed.
-	</div>{/if}
+	</div>
+{/if}

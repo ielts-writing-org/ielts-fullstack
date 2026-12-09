@@ -86,7 +86,7 @@
 			aria-busy={profileQuery.current === undefined}
 			title="Change target">
 			{#if profileQuery.current === undefined}
-				<span class="skeleton inline-block h-3 w-14 align-middle" aria-hidden="true"></span>
+				<span class="inline-block h-3 w-14 skeleton align-middle" aria-hidden="true"></span>
 			{:else}
 				Target Band: {profileQuery.current.bandTarget ?? 0}
 			{/if}

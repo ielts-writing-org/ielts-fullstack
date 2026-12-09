@@ -80,9 +80,12 @@
 		Aggregate daily activity and administrative audit history.
 	</p>
 </div>
-{#if loadError}<div class="mt-4 alert alert-error" role="alert">
-		{loadError}<button class="btn btn-sm" onclick={() => void load()}>Retry</button>
-	</div>{/if}
+{#if loadError}
+	<div class="mt-4 alert alert-error" role="alert">
+		{loadError}
+		<button class="btn btn-sm" onclick={() => void load()}>Retry</button>
+	</div>
+{/if}
 <section class="admin-panel p-4 sm:p-5" aria-label="Report date range">
 	<div class="mb-4">
 		<h2 class="font-semibold">Report period</h2>
@@ -92,46 +95,62 @@
 	</div>
 	<div class="flex flex-col gap-4 xl:flex-row xl:items-end xl:justify-between">
 		<div class="grid gap-4 sm:grid-cols-2">
-			<label class="admin-field"
-				><span class="admin-field-label">From</span><input
-					class="input-bordered input w-full"
-					type="date"
-					bind:value={from} /></label>
-			<label class="admin-field"
-				><span class="admin-field-label">To</span><input
-					class="input-bordered input w-full"
-					type="date"
-					bind:value={to} /></label>
+			<label class="admin-field">
+				<span class="admin-field-label">From</span>
+				<input class="input-bordered input w-full" type="date" bind:value={from} />
+			</label>
+			<label class="admin-field">
+				<span class="admin-field-label">To</span>
+				<input class="input-bordered input w-full" type="date" bind:value={to} />
+			</label>
 		</div>
 		<div class="flex flex-wrap gap-2">
-			<button class="btn btn-primary" disabled={loading || !from || !to} onclick={() => void load()}
-				>Load report</button
-			><button class="btn btn-outline" disabled={!data || exporting} onclick={exportCsv}
-				>{exporting ? "Preparing…" : "Export CSV"}</button>
+			<button
+				class="btn btn-primary"
+				disabled={loading || !from || !to}
+				onclick={() => void load()}>
+				Load report
+			</button>
+			<button class="btn btn-outline" disabled={!data || exporting} onclick={exportCsv}>
+				{exporting ? "Preparing…" : "Export CSV"}
+			</button>
 		</div>
 	</div>
 </section>
 
-{#if loading}<div class="mt-4 alert" role="status">
-		<span class="loading loading-sm loading-spinner"></span>Loading report…
+{#if loading}
+	<div class="mt-4 alert" role="status">
+		<span class="loading loading-sm loading-spinner"></span>
+		Loading report…
 	</div>
 {:else if data}
 	<div class="admin-panel overflow-x-auto">
 		<table class="table min-w-205 table-zebra">
-			<thead
-				><tr
-					><th>Day (UTC)</th><th>Sessions</th><th>Evaluations</th><th>Grading</th><th>Tutor chat</th
-					><th>AI errors</th><th>Input tokens</th><th>Output tokens</th></tr
-				></thead>
-			<tbody
-				>{#each data as row (row.day)}<tr
-						><td>{row.day}</td><td>{row.sessions.toLocaleString()}</td><td
-							>{row.evaluations.toLocaleString()}</td
-						><td>{row.grading.toLocaleString()}</td><td>{row.chat.toLocaleString()}</td><td
-							>{row.aiErrors.toLocaleString()}</td
-						><td>{row.inputTokens.toLocaleString()}</td><td>{row.outputTokens.toLocaleString()}</td
-						></tr
-					>{/each}</tbody>
+			<thead>
+				<tr>
+					<th>Day (UTC)</th>
+					<th>Sessions</th>
+					<th>Evaluations</th>
+					<th>Grading</th>
+					<th>Tutor chat</th>
+					<th>AI errors</th>
+					<th>Input tokens</th>
+					<th>Output tokens</th>
+				</tr>
+			</thead>
+			<tbody>
+				{#each data as row (row.day)}
+					<tr>
+						<td>{row.day}</td><td>{row.sessions.toLocaleString()}</td>
+						<td>{row.evaluations.toLocaleString()}</td>
+						<td>{row.grading.toLocaleString()}</td>
+						<td>{row.chat.toLocaleString()}</td>
+						<td>{row.aiErrors.toLocaleString()}</td>
+						<td>{row.inputTokens.toLocaleString()}</td>
+						<td>{row.outputTokens.toLocaleString()}</td>
+					</tr>
+				{/each}
+			</tbody>
 		</table>
 	</div>
 {/if}
@@ -147,22 +166,30 @@
 	{#if audits?.length}
 		<div class="admin-panel overflow-x-auto">
 			<table class="table min-w-212.5 table-zebra">
-				<thead
-					><tr><th>Time</th><th>Actor</th><th>Action</th><th>Target</th><th>Safe metadata</th></tr
-					></thead
-				><tbody>
-					{#each audits as entry (entry.id)}<tr
-							><td class="whitespace-nowrap">{entry.createdAt.toLocaleString()}</td><td
-								>{entry.actor ?? "Unknown admin"}</td
-							><td class="font-mono text-xs">{entry.action}</td><td
-								>{entry.targetType}{entry.targetId ? ` · ${entry.targetId}` : ""}</td
-							><td class="max-w-80 text-xs break-all">{JSON.stringify(entry.metadata)}</td></tr
-						>{/each}
+				<thead>
+					<tr>
+						<th>Time</th>
+						<th>Actor</th>
+						<th>Action</th>
+						<th>Target</th>
+						<th>Safe metadata</th>
+					</tr>
+				</thead>
+				<tbody>
+					{#each audits as entry (entry.id)}
+						<tr>
+							<td class="whitespace-nowrap">{entry.createdAt.toLocaleString()}</td>
+							<td>{entry.actor ?? "Unknown admin"}</td>
+							<td class="font-mono text-xs">{entry.action}</td>
+							<td>{entry.targetType}{entry.targetId ? ` · ${entry.targetId}` : ""}</td>
+							<td class="max-w-80 text-xs break-all">{JSON.stringify(entry.metadata)}</td>
+						</tr>{/each}
 				</tbody>
 			</table>
 		</div>
-	{:else if !loading && audits}<div
-			class="admin-panel p-8 text-center text-sm text-base-content/65">
+	{:else if !loading && audits}
+		<div class="admin-panel p-8 text-center text-sm text-base-content/65">
 			No Admin actions recorded yet.
-		</div>{/if}
+		</div>
+	{/if}
 </section>

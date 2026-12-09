@@ -269,16 +269,21 @@
 	</div>
 	<button class="btn btn-primary" disabled={busy} onclick={startCreate}>Add question</button>
 </div>
-{#if message}<div
+{#if message}
+	<div
 		class="mt-4 alert"
 		class:alert-error={messageIsError}
 		class:alert-success={!messageIsError}
 		role={messageIsError ? "alert" : "status"}>
 		{message}
-	</div>{/if}
-{#if loadError}<div class="mt-4 alert alert-error" role="alert">
-		{loadError}<button class="btn btn-sm" onclick={() => void load()}>Retry</button>
-	</div>{/if}
+	</div>
+{/if}
+{#if loadError}
+	<div class="mt-4 alert alert-error" role="alert">
+		{loadError}
+		<button class="btn btn-sm" onclick={() => void load()}>Retry</button>
+	</div>
+{/if}
 
 <section class="admin-panel p-4 sm:p-5" aria-label="Question filters">
 	<div class="mb-4">
@@ -288,47 +293,49 @@
 		</p>
 	</div>
 	<div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
-		<label class="admin-field sm:col-span-2 xl:col-span-1"
-			><span class="admin-field-label">Search</span><input
+		<label class="admin-field sm:col-span-2 xl:col-span-1">
+			<span class="admin-field-label">Search</span>
+			<input
 				class="input-bordered input w-full"
 				type="search"
 				placeholder="Prompt or topic"
 				bind:value={search}
-				oninput={filterChanged} /></label>
-		<label class="admin-field"
-			><span class="admin-field-label">Task</span><select
-				class="select-bordered select w-full"
-				bind:value={category}
-				onchange={filterChanged}
-				><option value="all">All tasks</option><option value="1">Task 1</option><option value="2"
-					>Task 2</option
-				></select
-			></label>
-		<label class="admin-field"
-			><span class="admin-field-label">Source</span><select
-				class="select-bordered select w-full"
-				bind:value={source}
-				onchange={filterChanged}
-				><option value="all">All sources</option><option value="system">System</option><option
-					value="personal">Personal</option
-				></select
-			></label>
-		<label class="admin-field"
-			><span class="admin-field-label">Visibility</span><select
+				oninput={filterChanged} />
+		</label>
+		<label class="admin-field">
+			<span class="admin-field-label">Task</span>
+			<select class="select-bordered select w-full" bind:value={category} onchange={filterChanged}>
+				<option value="all">All tasks</option>
+				<option value="1">Task 1</option>
+				<option value="2">Task 2</option>
+			</select>
+		</label>
+		<label class="admin-field">
+			<span class="admin-field-label">Source</span>
+			<select class="select-bordered select w-full" bind:value={source} onchange={filterChanged}>
+				<option value="all">All sources</option>
+				<option value="system">System</option>
+				<option value="personal">Personal</option>
+			</select>
+		</label>
+		<label class="admin-field">
+			<span class="admin-field-label">Visibility</span>
+			<select
 				class="select-bordered select w-full"
 				bind:value={visibility}
-				onchange={filterChanged}
-				><option value="all">All visibility</option><option value="shown">Shown</option><option
-					value="hidden">Hidden</option
-				></select
-			></label>
-		<label class="admin-field"
-			><span class="admin-field-label">Version status</span><select
-				class="select-bordered select w-full"
-				bind:value={status}
-				onchange={filterChanged}
-				><option value="active">Active</option><option value="archived">Archived</option></select
-			></label>
+				onchange={filterChanged}>
+				<option value="all">All visibility</option>
+				<option value="shown">Shown</option>
+				<option value="hidden">Hidden</option>
+			</select>
+		</label>
+		<label class="admin-field">
+			<span class="admin-field-label">Version status</span>
+			<select class="select-bordered select w-full" bind:value={status} onchange={filterChanged}>
+				<option value="active">Active</option>
+				<option value="archived">Archived</option>
+			</select>
+		</label>
 	</div>
 </section>
 
@@ -345,43 +352,52 @@
 				<button class="btn btn-ghost btn-sm" disabled={busy} onclick={closeEditor}>Close</button>
 			</div>
 			<div class="grid gap-4 sm:grid-cols-2">
-				<label class="admin-field"
-					><span class="admin-field-label">Task</span><select
+				<label class="admin-field">
+					<span class="admin-field-label">Task</span>
+					<select
 						class="select-bordered select w-full"
 						disabled={busy}
 						bind:value={editor.category}
 						onchange={() => {
 							editor!.subcategory = "";
 							clearSelectedImage();
-						}}
-						><option value="1">Task 1 · Visual report</option><option value="2"
-							>Task 2 · Essay</option
-						></select
-					></label>
-				<label class="admin-field"
-					><span class="admin-field-label">Question type</span><select
+						}}>
+						<option value="1">Task 1 · Visual report</option>
+						<option value="2">Task 2 · Essay</option>
+					</select>
+				</label>
+				<label class="admin-field">
+					<span class="admin-field-label">Question type</span>
+					<select
 						class="select-bordered select w-full"
 						disabled={busy}
-						bind:value={editor.subcategory}
-						><option value="">Uncategorized</option>{#each subcategories as item (item)}<option
-								value={item}>{getTaskSubcategoryLabel(item)}</option
-							>{/each}</select
-					></label>
-				<label class="admin-field"
-					><span class="admin-field-label">Topic</span><input
+						bind:value={editor.subcategory}>
+						<option value="">Uncategorized</option>
+						{#each subcategories as item (item)}
+							<option value={item}>{getTaskSubcategoryLabel(item)}</option>
+						{/each}
+					</select>
+				</label>
+				<label class="admin-field">
+					<span class="admin-field-label">Topic</span>
+					<input
 						class="input-bordered input w-full"
 						disabled={busy}
 						maxlength="160"
-						bind:value={editor.topic} /></label>
-				<label class="admin-field"
-					><span class="admin-field-label">Difficulty</span><select
+						bind:value={editor.topic} />
+				</label>
+				<label class="admin-field">
+					<span class="admin-field-label">Difficulty</span>
+					<select
 						class="select-bordered select w-full"
 						disabled={busy}
-						bind:value={editor.difficulty}
-						><option value="">Unspecified</option><option value="beginner">Beginner</option><option
-							value="intermediate">Intermediate</option
-						><option value="advanced">Advanced</option></select
-					></label>
+						bind:value={editor.difficulty}>
+						<option value="">Unspecified</option>
+						<option value="beginner">Beginner</option>
+						<option value="intermediate">Intermediate</option>
+						<option value="advanced">Advanced</option>
+					</select>
+				</label>
 			</div>
 			<label class="flex items-start gap-3 rounded-xl bg-base-200/50 p-3">
 				<input
@@ -389,12 +405,13 @@
 					type="checkbox"
 					disabled={busy}
 					bind:checked={editor.published} />
-				<span
-					><span class="block font-semibold">Show in the task library</span><span
-						class="mt-1 block text-sm text-base-content/65"
-						>Task 2 appears after saving. Task 1 appears after its required image is uploaded.
-						Uncheck to keep this question hidden.</span
-					></span>
+				<span>
+					<span class="block font-semibold">Show in the task library</span>
+					<span class="mt-1 block text-sm text-base-content/65">
+						Task 2 appears after saving. Task 1 appears after its required image is uploaded.
+						Uncheck to keep this question hidden.
+					</span>
+				</span>
 			</label>
 			<label class="admin-field">
 				<span class="admin-field-label">Prompt</span>
@@ -430,25 +447,27 @@
 								"hidden",
 								editor.published ? "true" : "false"
 							)} />
-						<label class="admin-field flex-1"
-							><span class="admin-field-label">Choose image</span><input
+						<label class="admin-field flex-1">
+							<span class="admin-field-label">Choose image</span><input
 								{...saveAdminTaskImage.fields.image.as("file")}
 								class="file-input-bordered file-input w-full"
 								accept="image/jpeg,image/png,image/webp,image/avif"
 								required
 								onchange={chooseImage} />{#if selectedImage}<span
-									class="text-xs text-base-content/70"
-									>Selected: {selectedImage.name} · {(selectedImage.size / 1024).toFixed(0)} KB</span
-								>{/if}</label>
+									class="text-xs text-base-content/70">
+									Selected: {selectedImage.name} · {(selectedImage.size / 1024).toFixed(0)} KB
+								</span>{/if}
+						</label>
 						<button
 							class="btn btn-outline"
 							type="submit"
-							disabled={busy || !editor.taskId || !selectedImage || saveAdminTaskImage.pending > 0}
-							>{saveAdminTaskImage.pending
+							disabled={busy || !editor.taskId || !selectedImage || saveAdminTaskImage.pending > 0}>
+							{saveAdminTaskImage.pending
 								? "Uploading…"
 								: editor.taskId
 									? "Upload / replace"
-									: "Uploads after saving"}</button>
+									: "Uploads after saving"}
+						</button>
 					</form>
 					{#if previewUrl}
 						<figure
@@ -465,29 +484,33 @@
 							JPEG, PNG, WebP, or AVIF · up to 1 MB. Replacing creates a version; existing sessions
 							keep their original image.
 						</p>
-						{#if editor.taskId}<button
+						{#if editor.taskId}
+							<button
 								type="button"
 								class="btn self-start btn-ghost text-error btn-sm"
 								disabled={busy}
-								onclick={removeImage}>Remove active image</button
-							>{/if}
+								onclick={removeImage}>
+								Remove active image
+							</button>
+						{/if}
 					</div>
 				</div>
 			{/if}
 			{#if formError}<p class="text-sm text-error" role="alert">{formError}</p>{/if}
 			<div class="flex flex-col-reverse justify-end gap-2 sm:flex-row">
-				<button class="btn btn-ghost" disabled={busy} onclick={closeEditor}>Cancel</button><button
-					class="btn btn-primary"
-					disabled={busy || !editor.prompt.trim()}
-					onclick={saveTask}
-					>{busy ? "Saving…" : editor.taskId ? "Save new version" : "Create question"}</button>
+				<button class="btn btn-ghost" disabled={busy} onclick={closeEditor}>Cancel</button>
+				<button class="btn btn-primary" disabled={busy || !editor.prompt.trim()} onclick={saveTask}>
+					{busy ? "Saving…" : editor.taskId ? "Save new version" : "Create question"}
+				</button>
 			</div>
 		</div>
 	</section>
 {/if}
 
-{#if loading}<div class="mt-4 alert" role="status">
-		<span class="loading loading-sm loading-spinner"></span>Loading question bank…
+{#if loading}
+	<div class="mt-4 alert" role="status">
+		<span class="loading loading-sm loading-spinner"></span>
+		Loading question bank…
 	</div>
 {:else if data?.tasks.length}
 	<div class="grid gap-4 lg:grid-cols-2">
@@ -495,15 +518,19 @@
 			<article class="admin-panel">
 				<div class="card-body gap-4 p-4 sm:p-5">
 					<div class="flex flex-wrap items-center gap-2">
-						<span class="badge badge-primary">Task {task.category}</span><span class="badge"
-							>{task.userId ? `Personal · ${task.ownerName ?? "account"}` : "System"}</span
-						>{#if task.subcategory}<span class="badge badge-ghost"
-								>{getTaskSubcategoryLabel(task.subcategory)}</span
-							>{/if}<span
+						<span class="badge badge-primary">Task {task.category}</span>
+						<span class="badge">
+							{task.userId ? `Personal · ${task.ownerName ?? "account"}` : "System"}
+						</span>
+						{#if task.subcategory}
+							<span class="badge badge-ghost">{getTaskSubcategoryLabel(task.subcategory)}</span>
+						{/if}
+						<span
 							class="badge"
 							class:badge-success={task.published}
-							class:badge-warning={!task.published}
-							>{task.deletedAt ? "Archived" : task.published ? "Shown" : "Hidden"}</span>
+							class:badge-warning={!task.published}>
+							{task.deletedAt ? "Archived" : task.published ? "Shown" : "Hidden"}
+						</span>
 					</div>
 					{#if task.image}<img
 							src={getTaskImageUrl(task.image)}
@@ -525,7 +552,9 @@
 											() => restoreAdminTask({ taskId: task.id }),
 											"Question restored as hidden."
 										);
-								}}>Restore</button>
+								}}>
+								Restore
+							</button>
 						{:else}
 							<button
 								class="btn btn-sm"
@@ -534,9 +563,15 @@
 									void mutate(
 										() => setAdminTaskVisibility({ taskId: task.id, published: !task.published }),
 										`Question ${task.published ? "hidden" : "shown"}.`
-									)}>{task.published ? "Hide" : "Show"}</button>
-							<button class="btn btn-outline btn-sm" disabled={busy} onclick={() => startEdit(task)}
-								>Edit</button>
+									)}>
+								{task.published ? "Hide" : "Show"}
+							</button>
+							<button
+								class="btn btn-outline btn-sm"
+								disabled={busy}
+								onclick={() => startEdit(task)}>
+								Edit
+							</button>
 							<button
 								class="btn btn-ghost text-error btn-sm"
 								disabled={busy}
@@ -550,7 +585,9 @@
 											() => archiveAdminTask({ taskId: task.id }),
 											"Question archived; existing sessions are preserved."
 										);
-								}}>Archive</button>
+								}}>
+								Archive
+							</button>
 						{/if}
 					</div>
 				</div>
@@ -566,16 +603,20 @@
 				onclick={() => {
 					page -= 1;
 					void load();
-				}}>Previous</button
-			><button
+				}}>
+				Previous
+			</button>
+			<button
 				class="btn join-item btn-sm"
 				disabled={page * pageSize >= data.total}
 				onclick={() => {
 					page += 1;
 					void load();
-				}}>Next</button>
+				}}>
+				Next
+			</button>
 		</div>
 	</div>
-{:else if !loading && !loadError}<div class="admin-panel p-8 text-center text-base-content/70">
-		No questions in this view.
-	</div>{/if}
+{:else if !loading && !loadError}
+	<div class="admin-panel p-8 text-center text-base-content/70">No questions in this view.</div>
+{/if}
