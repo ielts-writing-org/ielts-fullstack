@@ -3,13 +3,6 @@
 skinparam DefaultFontName Segoe UI
 skinparam classAttributeIconSize 0
 
-' Operations are implemented as plain module functions (#lib/domain: task, task-image,
-' evaluation, practice-session, chat-message, text-stats, ai-config, theme, save-state;
-' #lib/server/data: tasks, practice-sessions, chat-messages, evaluations, ai-requests,
-' ai-settings, users, profiles, admin-audit-logs) - the runtime uses modules, not classes.
-' Associations express ownership and references; bookkeeping columns (ids, timestamps)
-' are implementation detail and intentionally omitted.
-
 class User {
 	-name: string
 	-email: string
@@ -199,7 +192,8 @@ enum AiRequestKind {
 class AiRuntimeConfig {
 	-chatModel: AiModel
 	-gradingModel: AiGradingModel
-	-enableThinking: boolean
+	-enableChatThinking: boolean
+	-enableEvaluationThinking: boolean
 	-maxOutputTokens: number
 	-seed: number
 	-temperature: number

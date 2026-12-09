@@ -9,7 +9,6 @@ vi.mock("#lib/server/data/ai-settings.ts", () => ({
 
 const getStoredAiSettingsMock = vi.mocked(getStoredAiSettings);
 
-/** Points the settings lookup at the given stored key/value pairs. */
 function storedSettings(entries: Record<string, string>) {
 	getStoredAiSettingsMock.mockImplementation(async (keys: readonly string[]) => {
 		return new Map(Object.entries(entries).filter(([key]) => keys.includes(key)));
@@ -21,11 +20,6 @@ beforeEach(() => {
 	getStoredAiSettingsMock.mockImplementation(async () => new Map<string, string>());
 });
 
-/**
- * Admin-configured AI settings come from D1 as raw strings; they must never
- * reach the AI provider unvalidated, since a bad model name or an out-of-range
- * temperature would break every chat and grading request.
- */
 describe("getAiRuntimeConfig()", () => {
 	it("returns the given defaults when nothing is stored", async () => {
 		const defaults = { ...DEFAULT_AI_RUNTIME, seed: 2026, temperature: 0.7 };
@@ -45,7 +39,8 @@ describe("getAiRuntimeConfig()", () => {
 		storedSettings({
 			chatModel: "@cf/meta/llama-4-scout-17b-16e-instruct",
 			gradingModel: "@cf/google/gemma-4-26b-a4b-it",
-			enableThinking: "true",
+			enableChatThinking: "true",
+			enableEvaluationThinking: "false",
 			maxOutputTokens: "2048",
 			seed: "7",
 			temperature: "0.9",
@@ -58,7 +53,8 @@ describe("getAiRuntimeConfig()", () => {
 		expect(config).toEqual({
 			chatModel: "@cf/meta/llama-4-scout-17b-16e-instruct",
 			gradingModel: "@cf/google/gemma-4-26b-a4b-it",
-			enableThinking: true,
+			enableChatThinking: true,
+			enableEvaluationThinking: false,
 			maxOutputTokens: 2048,
 			seed: 7,
 			temperature: 0.9,
@@ -71,7 +67,8 @@ describe("getAiRuntimeConfig()", () => {
 		storedSettings({
 			chatModel: "gpt-4o",
 			gradingModel: "claude-3",
-			enableThinking: "maybe",
+			enableChatThinking: "maybe",
+			enableEvaluationThinking: "yes",
 			maxOutputTokens: "64",
 			seed: "3.5",
 			temperature: "5",

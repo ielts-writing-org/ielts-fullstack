@@ -23,6 +23,10 @@ function deltaFrame(content: string): string {
 	return `data: ${JSON.stringify({ choices: [{ delta: { content } }] })}\n\n`;
 }
 
+function reasoningFrame(field: "reasoning_content" | "reasoning", text: string): string {
+	return `data: ${JSON.stringify({ choices: [{ delta: { [field]: text } }] })}\n\n`;
+}
+
 describe("readAiStream", () => {
 	it("emits delta contents in order and calls onDone once at the end", async () => {
 		const contents: string[] = [];
@@ -119,5 +123,52 @@ describe("readAiStream", () => {
 		);
 
 		expect(contents).toEqual(["split"]);
+	});
+
+	it("dispatches reasoning_content deltas to onReasoning, not onContent", async () => {
+		const contents: string[] = [];
+		const reasonings: string[] = [];
+
+		await readAiStream(
+			sseStream([
+				reasoningFrame("reasoning_content", "Let me check the "),
+				reasoningFrame("reasoning_content", "overview first."),
+				deltaFrame("Here is my feedback."),
+				"data: [DONE]\n\n"
+			]),
+			(value) => contents.push(value),
+			() => {},
+			(value) => reasonings.push(value)
+		);
+
+		expect(reasonings).toEqual(["Let me check the ", "overview first."]);
+		expect(contents).toEqual(["Here is my feedback."]);
+	});
+
+	it("supports the alternative delta.reasoning field used by OpenAI-style reasoners", async () => {
+		const contents: string[] = [];
+		const reasonings: string[] = [];
+
+		await readAiStream(
+			sseStream([reasoningFrame("reasoning", "Planning the reply."), deltaFrame("Done.")]),
+			(value) => contents.push(value),
+			() => {},
+			(value) => reasonings.push(value)
+		);
+
+		expect(reasonings).toEqual(["Planning the reply."]);
+		expect(contents).toEqual(["Done."]);
+	});
+
+	it("drops reasoning deltas when no onReasoning callback is given (evaluation parser)", async () => {
+		const contents: string[] = [];
+
+		await readAiStream(
+			sseStream([reasoningFrame("reasoning_content", "hidden"), deltaFrame("visible")]),
+			(value) => contents.push(value),
+			() => {}
+		);
+
+		expect(contents).toEqual(["visible"]);
 	});
 });

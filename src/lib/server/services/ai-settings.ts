@@ -60,7 +60,8 @@ export async function getAiRuntimeConfig(
 	return {
 		chatModel: chatModel(defaults.chatModel),
 		gradingModel: gradingModel(defaults.gradingModel),
-		enableThinking: bool("enableThinking", defaults.enableThinking),
+		enableChatThinking: bool("enableChatThinking", defaults.enableChatThinking),
+		enableEvaluationThinking: bool("enableEvaluationThinking", defaults.enableEvaluationThinking),
 		maxOutputTokens: number("maxOutputTokens", defaults.maxOutputTokens, 128, 8192),
 		seed: number("seed", defaults.seed, 0, 2_147_483_647),
 		temperature: number("temperature", defaults.temperature, 0, 2, false),

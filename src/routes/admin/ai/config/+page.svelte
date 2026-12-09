@@ -4,7 +4,7 @@
 	import { saveAdminAiConfig, saveAdminPrompt } from "#lib/remotes/admin-ai.remote.ts";
 
 	type Config = Awaited<ReturnType<typeof getAdminAiConfig>>;
-	type Model = "@cf/google/gemma-4-26b-a4b-it" | "@cf/meta/llama-4-scout-17b-16e-instruct";
+	type Model = Config["chatModels"][number];
 	type GradingModel = Config["gradingModels"][number];
 	type PromptKey =
 		"chat-prompt-1" | "chat-prompt-2" | "evaluation-prompt-1" | "evaluation-prompt-2";
@@ -35,7 +35,8 @@
 	type Form = {
 		chatModel: Model;
 		gradingModel: GradingModel;
-		enableThinking: boolean;
+		enableChatThinking: boolean;
+		enableEvaluationThinking: boolean;
 		maxOutputTokens: number;
 		seed: number;
 		temperature: number;
@@ -81,9 +82,12 @@
 			form = {
 				chatModel: chatModel(config.defaults.chatModel),
 				gradingModel: gradingModel(),
-				enableThinking:
-					config.settings.enableThinking === "true" ||
-					(!config.settings.enableThinking && config.defaults.enableThinking),
+				enableChatThinking:
+					config.settings.enableChatThinking === "true" ||
+					(!config.settings.enableChatThinking && config.defaults.enableChatThinking),
+				enableEvaluationThinking:
+					config.settings.enableEvaluationThinking === "true" ||
+					(!config.settings.enableEvaluationThinking && config.defaults.enableEvaluationThinking),
 				maxOutputTokens: value("maxOutputTokens", config.defaults.maxOutputTokens),
 				seed: value("seed", config.defaults.seed),
 				temperature: value("temperature", config.defaults.temperature),
@@ -110,7 +114,8 @@
 			await saveAdminAiConfig({
 				chatModel: form.chatModel,
 				gradingModel: form.gradingModel,
-				enableThinking: form.enableThinking,
+				enableChatThinking: form.enableChatThinking,
+				enableEvaluationThinking: form.enableEvaluationThinking,
 				maxOutputTokens: form.maxOutputTokens,
 				seed: form.seed,
 				temperature: form.temperature,
@@ -170,12 +175,17 @@
 	</p>
 </div>
 {#if message}<div class="mt-4 alert alert-success" role="status">{message}</div>{/if}
-{#if errorMessage}<div class="mt-4 alert alert-error" role="alert">
-		{errorMessage}<button class="btn btn-sm" onclick={() => void load()}>Reload</button>
-	</div>{/if}
+{#if errorMessage}
+	<div class="mt-4 alert alert-error" role="alert">
+		{errorMessage}
+		<button class="btn btn-sm" onclick={() => void load()}>Reload</button>
+	</div>
+{/if}
 
-{#if loading}<div class="mt-4 alert" role="status">
-		<span class="loading loading-sm loading-spinner"></span>Loading current configuration…
+{#if loading}
+	<div class="mt-4 alert" role="status">
+		<span class="loading loading-sm loading-spinner"></span>
+		Loading current configuration…
 	</div>
 {:else if form && config}
 	<form
@@ -193,63 +203,76 @@
 					</p>
 				</div>
 				<div class="grid gap-5 sm:grid-cols-2">
-					<label class="admin-field"
-						><span class="admin-field-label">Chat model</span><select
-							class="select-bordered select w-full"
-							bind:value={form.chatModel}
-							>{#each config.chatModels as model (model)}<option value={model}>{model}</option
-								>{/each}</select
-						></label>
-					<label class="admin-field"
-						><span class="admin-field-label">Grading model</span><select
-							class="select-bordered select w-full"
-							bind:value={form.gradingModel}
-							>{#each config.gradingModels as model (model)}<option value={model}>{model}</option
-								>{/each}</select
-						><span class="text-xs leading-5 text-base-content/60"
-							>Only models compatible with the current streamed evaluation JSON contract are
-							offered.</span
-						></label>
-					<label class="admin-field"
-						><span class="admin-field-label">Maximum output tokens</span><input
+					<label class="admin-field">
+						<span class="admin-field-label">Chat model</span>
+						<select class="select-bordered select w-full" bind:value={form.chatModel}>
+							{#each config.chatModels as model (model)}
+								<option value={model}>{model}</option>
+							{/each}
+						</select>
+					</label>
+					<label class="admin-field">
+						<span class="admin-field-label">Grading model</span>
+						<select class="select-bordered select w-full" bind:value={form.gradingModel}>
+							{#each config.gradingModels as model (model)}
+								<option value={model}>{model}</option>{/each}
+						</select>
+					</label>
+					<label class="admin-field">
+						<span class="admin-field-label">Maximum output tokens</span>
+						<input
 							class="input-bordered input w-full"
 							type="number"
 							min="128"
 							max="8192"
 							step="1"
-							bind:value={form.maxOutputTokens} /></label>
-					<label class="admin-field"
-						><span class="admin-field-label">Temperature</span><input
+							bind:value={form.maxOutputTokens} />
+					</label>
+					<label class="admin-field">
+						<span class="admin-field-label">Temperature</span>
+						<input
 							class="input-bordered input w-full"
 							type="number"
 							min="0"
 							max="2"
 							step="0.1"
-							bind:value={form.temperature} /></label>
-					<label class="admin-field"
-						><span class="admin-field-label">Seed</span><input
+							bind:value={form.temperature} />
+					</label>
+					<label class="admin-field">
+						<span class="admin-field-label">Seed</span>
+						<input
 							class="input-bordered input w-full"
 							type="number"
 							min="0"
 							max="2147483647"
 							step="1"
-							bind:value={form.seed} /></label>
+							bind:value={form.seed} />
+					</label>
 					<label
-						class="flex min-h-16 items-center gap-3 rounded-xl border border-base-content/10 bg-base-200/30 px-4 py-3"
-						><input
+						class="flex min-h-16 items-center gap-3 rounded-xl border border-base-content/10 bg-base-200/30 px-4 py-3">
+						<input
 							class="toggle shrink-0 toggle-primary"
 							type="checkbox"
-							bind:checked={form.enableThinking} /><span
-							><span class="block text-sm font-semibold">AI Tutor thinking mode</span><span
-								class="mt-1 block text-xs text-base-content/60"
-								>Enable extended reasoning for Tutor replies.</span
-							></span
-						></label>
+							bind:checked={form.enableChatThinking} /><span>
+							<span class="block text-sm font-semibold">AI Tutor thinking mode</span>
+							<span class="mt-1 block text-xs text-base-content/60">
+								Enable extended reasoning for Tutor replies and stream the thinking trace in chat.
+							</span>
+						</span>
+					</label>
+					<label
+						class="flex min-h-16 items-center gap-3 rounded-xl border border-base-content/10 bg-base-200/30 px-4 py-3">
+						<input
+							class="toggle shrink-0 toggle-primary"
+							type="checkbox"
+							bind:checked={form.enableEvaluationThinking} /><span>
+							<span class="block text-sm font-semibold">Evaluation thinking mode</span>
+							<span class="mt-1 block text-xs text-base-content/60">
+								Enable extended reasoning for the AI examiner while grading. The trace is not shown.
+							</span>
+						</span>
+					</label>
 				</div>
-				<p class="text-xs leading-5 text-base-content/60">
-					The model list is restricted to the Workers AI models already used by the
-					application-compatible streaming and grading contracts.
-				</p>
 			</div>
 		</section>
 
@@ -263,22 +286,26 @@
 					</p>
 				</div>
 				<div class="grid gap-5 sm:grid-cols-2">
-					<label class="admin-field"
-						><span class="admin-field-label">Grading attempts per user per day</span><input
+					<label class="admin-field">
+						<span class="admin-field-label">Grading attempts per user per day</span>
+						<input
 							class="input-bordered input w-full"
 							type="number"
 							min="0"
 							max="500"
 							step="1"
-							bind:value={form.gradingDailyLimit} /></label>
-					<label class="admin-field"
-						><span class="admin-field-label">Tutor chat attempts per user per day</span><input
+							bind:value={form.gradingDailyLimit} />
+					</label>
+					<label class="admin-field">
+						<span class="admin-field-label">Tutor chat attempts per user per day</span>
+						<input
 							class="input-bordered input w-full"
 							type="number"
 							min="0"
 							max="1000"
 							step="1"
-							bind:value={form.chatDailyLimit} /></label>
+							bind:value={form.chatDailyLimit} />
+					</label>
 				</div>
 			</div>
 		</section>
@@ -302,36 +329,45 @@
 								<p class="mt-1 text-sm text-base-content/65">{prompt.description}</p>
 							</div>
 							<div class="flex items-center gap-2">
-								<span class="badge badge-ghost">{config.promptSources[prompt.key]}</span
-								>{#if !isEditing}<button
+								<span class="badge badge-ghost">
+									{config.promptSources[prompt.key]}
+								</span>
+								{#if !isEditing}
+									<button
 										type="button"
 										class="btn btn-outline btn-sm"
 										disabled={saving || savingPrompt || editingPrompt !== null}
-										onclick={() => editPrompt(prompt.key)}>Edit</button
-									>{/if}
+										onclick={() => editPrompt(prompt.key)}>
+										Edit
+									</button>
+								{/if}
 							</div>
 						</div>
 						{#if isEditing}
-							<label class="admin-field mt-4"
-								><span class="admin-field-label">Prompt text</span><textarea
+							<label class="admin-field mt-4">
+								<span class="admin-field-label">Prompt text</span>
+								<textarea
 									class="textarea-bordered textarea min-h-48 w-full font-mono text-xs leading-5"
 									maxlength="30000"
 									required
 									disabled={savingPrompt}
-									bind:value={form[prompt.key]}></textarea
-								></label>
+									bind:value={form[prompt.key]}></textarea>
+							</label>
 							<div class="mt-3 flex justify-end gap-2">
 								<button
 									type="button"
 									class="btn btn-ghost btn-sm"
 									disabled={savingPrompt}
-									onclick={cancelPromptEdit}>Cancel</button
-								><button
+									onclick={cancelPromptEdit}>
+									Cancel
+								</button>
+								<button
 									type="button"
 									class="btn btn-primary btn-sm"
 									disabled={savingPrompt || !form[prompt.key].trim()}
-									onclick={() => void savePrompt(prompt.key)}
-									>{savingPrompt ? "Saving…" : "Save prompt"}</button>
+									onclick={() => void savePrompt(prompt.key)}>
+									{savingPrompt ? "Saving…" : "Save prompt"}
+								</button>
 							</div>
 						{:else if promptText.trim()}
 							<pre
@@ -346,12 +382,13 @@
 			</div>
 		</section>
 		<div
-			class="sticky bottom-3 z-10 flex justify-end rounded-2xl border border-base-content/10 bg-base-100/95 p-3 shadow-lg backdrop-blur">
+			class="sticky bottom-0 z-10 flex justify-end rounded-box border border-base-content/10 p-3 shadow-lg backdrop-blur">
 			<button
 				class="btn btn-primary"
 				type="submit"
-				disabled={saving || savingPrompt || editingPrompt !== null}
-				>{saving ? "Saving…" : "Save configuration"}</button>
+				disabled={saving || savingPrompt || editingPrompt !== null}>
+				{saving ? "Saving…" : "Save configuration"}
+			</button>
 		</div>
 	</form>
 {/if}

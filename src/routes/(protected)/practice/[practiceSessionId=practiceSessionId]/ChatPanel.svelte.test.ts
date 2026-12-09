@@ -40,6 +40,28 @@ function sseResponse(chunks: string[]): Response {
 	return new Response(body, { status: 200, headers: { "Content-Type": "text/event-stream" } });
 }
 
+/** Streams each batch in order with a pause between batches, so the UI can be observed mid-stream. */
+function stagedSseResponse(batches: string[][]): Response {
+	const encoder = new TextEncoder();
+	const body = new ReadableStream<Uint8Array>({
+		async start(controller) {
+			for (const batch of batches) {
+				for (const frame of batch) {
+					controller.enqueue(encoder.encode(frame));
+				}
+				await new Promise((resolve) => setTimeout(resolve, 150));
+			}
+			controller.enqueue(encoder.encode("data: [DONE]\n\n"));
+			controller.close();
+		}
+	});
+	return new Response(body, { status: 200, headers: { "Content-Type": "text/event-stream" } });
+}
+
+function reasoningDeltaFrame(reasoning: string): string {
+	return `data: ${JSON.stringify({ choices: [{ delta: { reasoning_content: reasoning } }] })}\n\n`;
+}
+
 let cleanups: Array<() => void> = [];
 
 async function mountChat(messages: ChatMessage[] = [], isBusy = false) {
@@ -132,6 +154,69 @@ test("sends the message and streams the assistant reply, then persists the conve
 	});
 
 	expect(textInput(container).value).toBe("");
+});
+
+test("shows the thinking trace while streaming and settles it once the reply starts", async () => {
+	const fetchMock = vi.fn(async () =>
+		stagedSseResponse([
+			[reasoningDeltaFrame("Let me analyze "), reasoningDeltaFrame("the essay structure.")],
+			[`data: ${JSON.stringify({ choices: [{ delta: { content: "Here is my feedback." } }] })}\n\n`]
+		])
+	);
+	vi.stubGlobal("fetch", fetchMock);
+
+	const { container } = await mountChat();
+	await userEvent.fill(textInput(container), "Is my structure good?");
+	await userEvent.click(sendButton(container));
+
+	await vi.waitFor(
+		() => {
+			expect(container.querySelector("details span.animate-pulse")).toBeTruthy();
+			expect(container.textContent).toContain("the essay structure.");
+		},
+		{ timeout: 5000 }
+	);
+	expect(container.textContent).toContain("Thinking");
+
+	await vi.waitFor(() => expect(saveChatMessages).toHaveBeenCalledTimes(1), { timeout: 5000 });
+
+	// Once the reply starts, the pulse stops and the trace stays collapsed.
+	const trace = container.querySelector("details")!;
+	expect(trace.open).toBe(false);
+	expect(trace.querySelector("span.animate-pulse")).toBeNull();
+	expect(trace.textContent).toContain("Let me analyze the essay structure.");
+
+	const bubbles = container.querySelectorAll(".chat");
+	expect(bubbles[1].textContent).toContain("Here is my feedback.");
+	expect(saveChatMessages).toHaveBeenCalledWith({
+		practiceSessionId: "session-1",
+		chatMessages: [
+			{ from: "user", message: "Is my structure good?" },
+			{
+				from: "assistant",
+				message: "Here is my feedback.",
+				reasoning: "Let me analyze the essay structure."
+			}
+		]
+	});
+});
+
+test("renders the saved thinking trace of a persisted assistant message", async () => {
+	const { container } = await mountChat([
+		{ from: "user", message: "How can I improve?" },
+		{
+			from: "assistant",
+			message: "Focus on linking words.",
+			reasoning: "The draft repeats ideas across paragraphs."
+		}
+	]);
+
+	expect(container.querySelectorAll(".chat").length).toBe(2);
+	expect(container.textContent).toContain("Thinking");
+	const trace = container.querySelector("details")!;
+	expect(trace.open).toBe(false);
+	expect(trace.querySelector("span.animate-pulse")).toBeNull();
+	expect(trace.textContent).toContain("The draft repeats ideas across paragraphs.");
 });
 
 test("a suggestion button sends its text as the user message", async () => {

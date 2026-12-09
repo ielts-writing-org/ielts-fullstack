@@ -34,7 +34,7 @@ export const load = (async ({ locals, params, depends }) => {
 		response: practiceSession.response,
 		evaluation: practiceSession.evaluation?.result,
 		chatMessages: practiceSession.chatMessages.map(
-			(m) => ({ from: m.from, message: m.message }) satisfies ChatMessage
+			(m) => ({ from: m.from, message: m.message, reasoning: m.reasoning }) satisfies ChatMessage
 		),
 		endAt,
 		timedUpAction:

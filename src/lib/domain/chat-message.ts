@@ -10,7 +10,11 @@ const userContentSchema = z.string().superRefine((val, ctx) => {
 });
 
 export const chatMessageSchema = z.discriminatedUnion("from", [
-	z.object({ from: z.literal("assistant"), message: z.string() }),
+	z.object({
+		from: z.literal("assistant"),
+		message: z.string(),
+		reasoning: z.string().nullish()
+	}),
 	z.object({ from: z.literal("user"), message: userContentSchema })
 ]);
 

@@ -39,7 +39,6 @@ export function findPracticeSessionById(practiceSessionId: string) {
 	});
 }
 
-/** Everything the practice workspace page renders, scoped to its owner. */
 export function findOwnedPracticeSessionDetail(userId: string, practiceSessionId: string) {
 	return getDatabase().query.practiceSessions.findFirst({
 		columns: {
@@ -63,7 +62,7 @@ export function findOwnedPracticeSessionDetail(userId: string, practiceSessionId
 				}
 			},
 			evaluation: { columns: { result: true } },
-			chatMessages: { columns: { from: true, message: true } }
+			chatMessages: { columns: { from: true, message: true, reasoning: true } }
 		}
 	});
 }

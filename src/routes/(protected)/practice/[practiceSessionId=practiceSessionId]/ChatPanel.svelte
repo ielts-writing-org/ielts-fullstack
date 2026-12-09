@@ -2,7 +2,7 @@
 	import { page } from "$app/state";
 	import sanitize from "sanitize-html";
 	import { marked } from "marked";
-	import { MessagesSquare, Send, Trash } from "@lucide/svelte";
+	import { Brain, MessagesSquare, Send, Trash } from "@lucide/svelte";
 	import { openModal } from "#lib/components/Modal.svelte";
 	import { chatMessageSchema, type ChatMessage } from "#lib/domain/chat-message.ts";
 	import type { Evaluation } from "#lib/domain/evaluation.ts";
@@ -30,6 +30,7 @@
 	}: Props = $props();
 
 	let abortController = $state<AbortController>(new AbortController());
+	let isThinking = $state(false);
 
 	const CHAT_SUGGESTIONS = [
 		"Give me ideas for this task",
@@ -109,15 +110,27 @@
 
 			messages.push({ from: "user", message: message }, { from: "assistant", message: "" });
 			input = "";
+			isThinking = false;
 
 			await readAiStream(
 				stream,
-				(value) => (messages[messages.length - 1].message += value),
+				(value) => {
+					isThinking = false;
+					messages[messages.length - 1].message += value;
+				},
 				async () => {
+					isThinking = false;
 					await saveChatMessages({
 						practiceSessionId: props.practiceSessionId,
 						chatMessages: [messages[messages.length - 2], messages[messages.length - 1]]
 					});
+				},
+				(value) => {
+					isThinking = true;
+					const last = messages[messages.length - 1];
+					if (last.from === "assistant") {
+						last.reasoning = (last.reasoning ?? "") + value;
+					}
 				}
 			);
 		} catch (e) {
@@ -193,6 +206,21 @@
 								"chat-bubble wrap-break-word",
 								chat.from === "user" && "chat-bubble-primary"
 							]}>
+							{#if chat.from === "assistant" && chat.reasoning}
+								<details
+									class="collapse-arrow collapse mb-2 border border-dashed border-base-content/60 text-xs">
+									<summary class="collapse-title py-2 font-medium text-base-content/60">
+										<span class={["flex items-center gap-1", isThinking && "animate-pulse"]}>
+											<Brain size="1.25em" />
+											Thinking
+										</span>
+									</summary>
+									<div
+										class="collapse-content leading-5 wrap-break-word whitespace-pre-wrap text-base-content/60">
+										{chat.reasoning}
+									</div>
+								</details>
+							{/if}
 							{@html sanitize(marked.parse(chat.message, { async: false }))}
 						</div>
 					</div>

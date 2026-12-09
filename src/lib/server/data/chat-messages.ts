@@ -6,6 +6,7 @@ export type NewChatMessage = {
 	practiceSessionId: string;
 	from: "assistant" | "user";
 	message: string;
+	reasoning?: string | null;
 };
 
 export function insertChatMessages(messages: NewChatMessage[]) {
@@ -20,7 +21,7 @@ export function deleteSessionChatMessages(practiceSessionId: string) {
 
 export function listChatMessages(practiceSessionId: string) {
 	return getDatabase().query.chatMessages.findMany({
-		columns: { id: true, from: true, message: true, createdAt: true },
+		columns: { id: true, from: true, message: true, reasoning: true, createdAt: true },
 		where: { practiceSessionId },
 		orderBy: (fields, { asc }) => asc(fields.createdAt)
 	});

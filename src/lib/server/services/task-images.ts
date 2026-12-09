@@ -12,7 +12,6 @@ export async function storeTaskImage(image: Blob): Promise<string> {
 	return imageName;
 }
 
-/** Stores a new task image and removes the one it replaces. */
 export async function replaceTaskImage(
 	image: Blob,
 	previousImageName: string | null
@@ -32,10 +31,6 @@ export function taskImageExists(imageName: string) {
 	return env.IELTS_WRITING_BUCKET.head(getTaskImagePath(imageName));
 }
 
-/**
- * Base64 data URL of a stored task image, ready for the AI providers.
- * Returns `undefined` when there is no image; a missing object is an error.
- */
 export async function getTaskImageAsBase64DataUrl(imageName: string | null | undefined) {
 	if (!imageName) return undefined;
 

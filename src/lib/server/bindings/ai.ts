@@ -1,9 +1,5 @@
 import { env } from "cloudflare:workers";
 
-/**
- * Cancels the provider stream on client abort so upstream usage stops.
- * A locked stream is left alone; cancellation then propagates upstream on its own.
- */
 async function abortableStream(
 	promise: Promise<ReadableStream>,
 	signal: AbortSignal
@@ -55,7 +51,10 @@ export function getAiCompletionAsStream(
 					? {
 							response_format: {
 								type: "json_schema",
-								json_schema: { name: "unnamed-schema", schema: options.responseSchema }
+								json_schema: {
+									name: "ielts-writing-evaluation-schema",
+									schema: options.responseSchema
+								}
 							}
 						}
 					: {}),
@@ -66,6 +65,9 @@ export function getAiCompletionAsStream(
 					...(options?.sessionAffinity
 						? { "x-session-affinity": `practice-session-${options.sessionAffinity}` }
 						: {})
+				},
+				gateway: {
+					id: "ielts-writing"
 				}
 			}
 		),

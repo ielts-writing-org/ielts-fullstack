@@ -148,7 +148,8 @@ export const saveChatMessages = command(
 			chatMessages.map((m) => ({
 				practiceSessionId,
 				from: m.from,
-				message: m.message
+				message: m.message,
+				reasoning: m.from === "assistant" ? (m.reasoning ?? null) : null
 			}))
 		);
 

@@ -39,22 +39,35 @@ export const POST: RequestHandler = async ({ locals, params, request }) => {
 			runtime.chatModel,
 			[
 				{ role: "system", content: await getChatPrompt(ps.task.category) },
-				{
-					role: "user",
-					content: [
-						...(imageBase64
-							? [{ type: "image_url" as const, image_url: { url: imageBase64 } }]
-							: []),
-						{ type: "text", text: `Task Prompt:\n\n${ps.task.prompt}` }
-					]
-				},
-				{
-					role: "user",
-					content: [
-						{ type: "text", text: `Task Response:\n\n${ps.response}` },
-						{ type: "text", text: JSON.stringify(computeDeterministicStats(ps.response)) }
-					]
-				},
+				...(imageBase64 || ps.task.prompt
+					? [
+							{
+								role: "user" as const,
+								content: [
+									...(imageBase64
+										? [{ type: "image_url" as const, image_url: { url: imageBase64 } }]
+										: []),
+									...(ps.task.prompt
+										? [{ type: "text" as const, text: `Task Prompt:\n\n${ps.task.prompt}` }]
+										: [])
+								]
+							}
+						]
+					: []),
+				...(ps.response
+					? [
+							{
+								role: "user" as const,
+								content: [
+									{ type: "text" as const, text: `Task Response:\n\n${ps.response}` },
+									{
+										type: "text" as const,
+										text: JSON.stringify(computeDeterministicStats(ps.response))
+									}
+								]
+							}
+						]
+					: []),
 				...(ps.evaluation
 					? [{ role: "assistant" as const, content: JSON.stringify(ps.evaluation.result) }]
 					: []),
@@ -67,7 +80,7 @@ export const POST: RequestHandler = async ({ locals, params, request }) => {
 			request.signal,
 			{
 				seed: runtime.seed,
-				instantMode: !runtime.enableThinking,
+				instantMode: !runtime.enableChatThinking,
 				temperature: runtime.temperature,
 				maxCompletionToken: runtime.maxOutputTokens,
 				sessionAffinity: ps.id

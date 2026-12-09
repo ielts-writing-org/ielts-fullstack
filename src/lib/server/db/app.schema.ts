@@ -63,7 +63,8 @@ export const chatMessages = sqliteTable(
 			.references(() => practiceSessions.id, { onDelete: "cascade" }),
 
 		from: text("from", { enum: ["assistant", "user"] }).notNull(),
-		message: text("message").notNull()
+		message: text("message").notNull(),
+		reasoning: text("reasoning")
 	})
 );
 

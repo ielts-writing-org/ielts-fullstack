@@ -12,7 +12,8 @@ export const getAdminAiRequestsInput = adminPagingSchema.extend({
 export const saveAdminAiConfigInput = z.object({
 	chatModel: z.enum(AI_CHAT_MODEL_OPTIONS),
 	gradingModel: z.enum(AI_GRADING_MODEL_OPTIONS),
-	enableThinking: z.boolean(),
+	enableChatThinking: z.boolean(),
+	enableEvaluationThinking: z.boolean(),
 	maxOutputTokens: z.number().int().min(128).max(8192),
 	seed: z.number().int().min(0).max(2_147_483_647),
 	temperature: z.number().min(0).max(2),

@@ -59,7 +59,7 @@ export const POST: RequestHandler = async ({ locals, params, request }) => {
 			request.signal,
 			{
 				seed: runtime.seed,
-				instantMode: !runtime.enableThinking,
+				instantMode: !runtime.enableEvaluationThinking,
 				temperature: runtime.temperature,
 				maxCompletionToken: runtime.maxOutputTokens,
 				responseSchema: evaluationSchema.toJSONSchema(),
