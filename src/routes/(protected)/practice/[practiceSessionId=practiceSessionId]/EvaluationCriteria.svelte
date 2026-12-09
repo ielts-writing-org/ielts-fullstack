@@ -82,7 +82,7 @@
 					</button>
 				{/if}
 
-				{const checks = $state(criterion.checks)}
+				{const checks = $derived(criterion.checks)}
 				{#if checks && checks.length > 0}
 					<p class="mt-2 font-semibold text-base-content/75">Checks:</p>
 					<ul class="list list-decimal pl-6">
@@ -111,7 +111,7 @@
 					</ul>
 				{/if}
 
-				{const strengths = $state(criterion.strengths)}
+				{const strengths = $derived(criterion.strengths)}
 				{#if strengths}
 					<div class="mt-2 text-base-content/75">
 						<p class="font-semibold">Strengths:</p>
@@ -133,7 +133,7 @@
 					</div>
 				{/if}
 
-				{const weaknesses = $state(criterion.weaknesses)}
+				{const weaknesses = $derived(criterion.weaknesses)}
 				{#if weaknesses.length}
 					<div class="mt-2 text-base-content/75">
 						<p class="font-semibold">Weaknesses:</p>
