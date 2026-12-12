@@ -70,7 +70,7 @@ export const createAuth = (d1: D1Database) => {
 						enabled: true,
 						strictness: "medium",
 						action: "block",
-						domainAllowlist: ["gmail.com"]
+						domainAllowlist: ["gmail.com", "student.iuh.edu.vn"]
 					}
 				}
 			}),
