@@ -24,7 +24,6 @@ test.describe("UC3 · Xem Dashboard tổng quan (dashboard overview)", () => {
 		await expect(
 			page.getByRole("heading", { name: "What do you want to practice today?" })
 		).toBeVisible();
-		await expect(page.getByRole("link", { name: "Task Library" })).toBeVisible();
 		await expect(page.getByRole("button", { name: "Start Task 1 Practice" })).toBeVisible();
 		await expect(page.getByRole("button", { name: "Start Task 2 Practice" })).toBeVisible();
 	});

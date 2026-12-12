@@ -272,7 +272,7 @@ test.describe("UC35 · Xem chi tiết đề bài (task details)", () => {
 });
 
 test.describe("UC36 · Thêm đề bài (add a task)", () => {
-	test("rejects prompts outside the 15-85 word range", async ({ page }) => {
+	test("rejects prompts outside the 10-85 word range", async ({ page }) => {
 		await tasks.open();
 
 		await page.getByRole("button", { name: "New task" }).click();
@@ -284,7 +284,7 @@ test.describe("UC36 · Thêm đề bài (add a task)", () => {
 		await field.fill("Too short");
 		await page.getByRole("button", { name: "Save task" }).click();
 
-		await expect(page.getByText("Task prompt must be between 15 and 85 words")).toBeVisible();
+		await expect(page.getByText("Task prompt must be between 10 and 85 words")).toBeVisible();
 	});
 
 	test("creates a task that appears in the library", async ({ page }) => {
