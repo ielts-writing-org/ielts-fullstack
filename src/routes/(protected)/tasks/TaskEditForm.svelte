@@ -4,8 +4,8 @@
 	import { closeModal } from "#lib/components/Modal.svelte";
 	import { getTaskSubcategories, getTaskSubcategoryLabel } from "#lib/domain/task.ts";
 	import { updateTask } from "#lib/remotes/task.remote.ts";
-	import { type TaskItem } from "./utils.ts";
 	import { getTaskImageUrl } from "#lib/utils/paths.ts";
+	import { type TaskItem } from "./utils.ts";
 
 	type Props = { task: TaskItem; onSaved?: () => void | Promise<void> };
 	let { task, onSaved }: Props = $props();
@@ -35,7 +35,6 @@
 		}
 	}
 
-	// Removal is deferred: the image is only dropped from the task when the form is saved.
 	function handleRemoveImage() {
 		revokePreview();
 		imageCleared = true;
@@ -126,7 +125,7 @@
 		{/each}
 
 		<div class="modal-action">
-			<button type="button" class="btn" onclick={closeModal}>Cancel</button>
+			<button type="reset" class="btn" onclick={closeModal}>Cancel</button>
 			<button type="submit" class="btn btn-primary" disabled={updateTask.pending > 0}>
 				{updateTask.pending > 0 ? "Saving..." : "Save changes"}
 			</button>
