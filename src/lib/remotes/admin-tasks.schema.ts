@@ -7,7 +7,7 @@ export const getAdminTasksInput = adminPagingSchema.extend({
 	search: adminSearchSchema,
 	category: z.enum(["all", "1", "2"]),
 	source: z.enum(["all", "system", "personal"]),
-	visibility: z.enum(["all", "shown", "hidden"]),
+	visibility: z.enum(["all", "shown", "hidden", "private"]),
 	status: z.enum(["active", "archived"])
 });
 

@@ -1,0 +1,51 @@
+@startuml Chia sẻ đề cá nhân SEQ
+
+skinparam DefaultFontName Segoe UI
+hide footbox
+autonumber
+
+actor "Quản trị viên" as Admin
+boundary "Trình duyệt" as Browser
+control "Hệ thống" as App
+database "D1" as DB
+collections "R2" as Images
+
+Admin -> Browser: Chọn Make shared trên một đề cá nhân
+Browser --> Admin: Yêu cầu xác nhận chia sẻ cho mọi người học
+alt Hủy xác nhận
+	Browser --> Admin: Giữ nguyên đề cá nhân
+else Xác nhận
+	Browser -> App: shareAdminTask(taskId)
+	App -> DB: Đọc đề đã chọn
+	DB --> App: Nội dung, chủ sở hữu, thời điểm sửa
+	alt Không có đề hoạt động hoặc đề đã là đề chung
+		App --> Browser: Lỗi 404 hoặc 400
+	else Đề cá nhân còn hoạt động
+		opt Task 1 có tên ảnh
+			App -> Images: Kiểm tra ảnh tồn tại
+			Images --> App: Kết quả kiểm tra
+		end
+		alt Thiếu nội dung hoặc thiếu ảnh Task 1
+			App --> Browser: Lỗi 400, bổ sung nội dung hoặc ảnh
+		else Đề hợp lệ
+			App -> DB: UPDATE riêng taskId: user_id = NULL, published = true\nWHERE chủ sở hữu, updated_at chưa đổi và chưa lưu trữ
+			DB --> App: Số dòng được cập nhật
+			alt Đề đã thay đổi đồng thời
+				App --> Browser: Lỗi 409, tải lại và thử lại
+			else Chia sẻ thành công
+				App -> DB: Ghi nhật ký task.share và chủ sở hữu cũ
+				App --> Browser: Thành công
+				Browser -> App: Tải lại danh sách theo bộ lọc hiện tại
+				App --> Browser: Danh sách cập nhật theo bộ lọc
+				Browser --> Admin: Hiển thị kết quả chia sẻ
+			end
+		end
+	end
+end
+
+note over App, DB
+Giữ nguyên mã đề, nội dung, ảnh và liên kết phiên luyện tập cũ.
+Các đề cá nhân khác giữ nguyên quyền truy cập.
+end note
+
+@enduml

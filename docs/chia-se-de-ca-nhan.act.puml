@@ -1,0 +1,33 @@
+@startuml Chia sẻ đề cá nhân ACT
+
+skinparam DefaultFontName Segoe UI
+
+|Quản trị viên|
+start
+:Mở ngân hàng đề Admin và chọn một đề cá nhân;
+:Chọn Make shared;
+if (Xác nhận chia sẻ?) then (Có)
+	|Hệ thống|
+	if (Đề còn hoạt động và vẫn thuộc cá nhân?) then (Có)
+		if (Có nội dung và ảnh Task 1 tồn tại nếu cần?) then (Có)
+			:Đổi riêng đề đã chọn sang đề chung, bật hiển thị;
+			:Chỉ cập nhật khi chủ sở hữu và thời điểm sửa chưa đổi;
+			if (Cập nhật thành công?) then (Có)
+				:Ghi nhật ký, giữ nguyên nội dung, ảnh và các phiên cũ;
+				:Hiển thị đề chung cho mọi tài khoản người học;
+			else (Không)
+				:Thông báo đề đã thay đổi, yêu cầu tải lại;
+			endif
+		else (Không)
+			:Thông báo cần bổ sung nội dung hoặc ảnh;
+		endif
+	else (Không)
+		:Thông báo không tìm thấy đề hoạt động hoặc đề đã là đề chung;
+	endif
+else (Không)
+	|Quản trị viên|
+	:Giữ nguyên đề cá nhân;
+endif
+stop
+
+@enduml

@@ -3,6 +3,8 @@ import { error } from "@sveltejs/kit";
 import { isValidSubcategory } from "#lib/domain/task.ts";
 import { getAdminSession } from "#lib/server/auth/session.ts";
 import { recordAdminAction } from "#lib/server/data/admin-audit-logs.ts";
+import { getDatabase } from "#lib/server/db/index.ts";
+import { shareTaskWithAllLearners } from "#lib/server/services/task-sharing.ts";
 import {
 	countAdminTasks,
 	createTaskVersion,
@@ -70,7 +72,7 @@ export const updateAdminTask = command(updateAdminTaskInput, async ({ taskId, ..
 	if (!old || old.deletedAt) error(404, "Active task not found.");
 	const imageName = input.category === "1" && old.category === "1" ? old.imageName : null;
 	const imageAvailable = imageName ? Boolean(await taskImageExists(imageName)) : false;
-	const published = input.published && (input.category === "2" || imageAvailable);
+	const published = old.userId === null && input.published && (input.category === "2" || imageAvailable);
 	const [created] = await insertTask({
 		userId: old.userId,
 		category: input.category,
@@ -81,7 +83,7 @@ export const updateAdminTask = command(updateAdminTaskInput, async ({ taskId, ..
 		imageName,
 		published
 	});
-	const archived = await archiveTask(taskId);
+	const archived = await archiveTask(taskId, old.updatedAt);
 	if (!archived) {
 		await deleteTaskById(created.id);
 		error(409, "Question changed while it was being edited. Reload and retry.");
@@ -114,6 +116,11 @@ export const setAdminTaskVisibility = command(
 	}
 );
 
+export const shareAdminTask = command(adminTaskIdInput, async ({ taskId }) => {
+	const { user } = await getAdminSession(getRequestEvent().locals);
+	return shareTaskWithAllLearners(taskId, user.id, getDatabase());
+});
+
 export const archiveAdminTask = command(adminTaskIdInput, async ({ taskId }) => {
 	const { user } = await getAdminSession(getRequestEvent().locals);
 	const task = await findTaskById(taskId);
@@ -132,7 +139,7 @@ export const removeAdminTaskImage = command(adminTaskIdInput, async ({ taskId })
 	if (!old.imageName) return { taskId, success: true };
 	const versionId = await createTaskVersion(taskId, { imageName: null, published: false });
 	if (!versionId) error(404, "Active task not found.");
-	const archived = await archiveTask(taskId);
+	const archived = await archiveTask(taskId, old.updatedAt);
 	if (!archived) {
 		await deleteTaskById(versionId);
 		error(409, "Question changed while its image was being removed. Reload and retry.");
@@ -168,13 +175,14 @@ export const saveAdminTaskImage = form(
 		if (old.category !== "1") error(400, "Only Task 1 questions can have a chart image.");
 
 		const imageName = await storeTaskImage(image);
-		const versionId = await createTaskVersion(taskId, { imageName, published });
+		const sharedPublished = old.userId === null && published;
+		const versionId = await createTaskVersion(taskId, { imageName, published: sharedPublished });
 		if (!versionId) {
 			await deleteTaskImage(imageName);
 			error(404, "Active task not found.");
 		}
 		try {
-			const archived = await archiveTask(taskId);
+			const archived = await archiveTask(taskId, old.updatedAt);
 			if (!archived) {
 				await deleteTaskById(versionId);
 				await deleteTaskImage(imageName);
@@ -187,7 +195,7 @@ export const saveAdminTaskImage = form(
 		}
 		await recordAdminAction(user.id, "task.image.replace", "task", versionId, {
 			previousVersionId: taskId,
-			published
+			published: sharedPublished
 		});
 		return { taskId: versionId, imageName };
 	}

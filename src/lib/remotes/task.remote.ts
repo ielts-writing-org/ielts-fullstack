@@ -9,7 +9,7 @@ import {
 	listTaskDependantSessions,
 	updateOwnedTask
 } from "#lib/server/data/tasks.ts";
-import { deleteTaskImage, storeTaskImage } from "#lib/server/services/task-images.ts";
+import { deleteTaskImage, deleteUnusedTaskImage, storeTaskImage } from "#lib/server/services/task-images.ts";
 import {
 	createTaskInput,
 	getTaskDependantsInput,
@@ -57,8 +57,8 @@ export const clearTaskImage = command(taskIdInput, async ({ taskId }) => {
 		error(404);
 	}
 
-	await updateOwnedTask(user.id, taskId, { imageName: null });
-	await deleteTaskImage(task.imageName);
+	if (!(await updateOwnedTask(user.id, taskId, { imageName: null }))) error(404);
+	await deleteUnusedTaskImage(task.imageName);
 
 	return { success: true };
 });
@@ -73,10 +73,10 @@ export const deleteTask = command(taskIdInput, async ({ taskId }) => {
 		error(404);
 	}
 
-	await deleteOwnedTask(user.id, taskId);
+	if (!(await deleteOwnedTask(user.id, taskId))) error(404);
 
 	if (task.imageName) {
-		await deleteTaskImage(task.imageName);
+		await deleteUnusedTaskImage(task.imageName);
 	}
 
 	return { success: true };
@@ -101,7 +101,10 @@ export const createTask = form(
 
 		if (image) {
 			const imageName = await storeTaskImage(image);
-			await updateOwnedTask(user.id, createdTask.id, { imageName });
+			if (!(await updateOwnedTask(user.id, createdTask.id, { imageName }))) {
+				await deleteTaskImage(imageName);
+				error(404);
+			}
 		}
 
 		return { success: true };
@@ -126,19 +129,24 @@ export const updateTask = form(
 
 		if (image) {
 			const imageName = await storeTaskImage(image);
-			await updateOwnedTask(user.id, taskId, { prompt, subcategory, imageName });
+			if (!(await updateOwnedTask(user.id, taskId, { prompt, subcategory, imageName }))) {
+				await deleteTaskImage(imageName);
+				error(404);
+			}
 
 			if (task.imageName) {
-				await deleteTaskImage(task.imageName);
+				await deleteUnusedTaskImage(task.imageName);
 			}
 		} else if (removeImage) {
-			await updateOwnedTask(user.id, taskId, { prompt, subcategory, imageName: null });
+			if (!(await updateOwnedTask(user.id, taskId, { prompt, subcategory, imageName: null }))) {
+				error(404);
+			}
 
 			if (task.imageName) {
-				await deleteTaskImage(task.imageName);
+				await deleteUnusedTaskImage(task.imageName);
 			}
 		} else {
-			await updateOwnedTask(user.id, taskId, { prompt, subcategory });
+			if (!(await updateOwnedTask(user.id, taskId, { prompt, subcategory }))) error(404);
 		}
 
 		return { success: true };
@@ -156,10 +164,13 @@ export const saveTaskImage = form(saveTaskImageInput, async ({ taskId, image }) 
 	}
 
 	const imageName = await storeTaskImage(image);
-	await updateOwnedTask(user.id, taskId, { imageName });
+	if (!(await updateOwnedTask(user.id, taskId, { imageName }))) {
+		await deleteTaskImage(imageName);
+		error(404);
+	}
 
 	if (task.imageName) {
-		await deleteTaskImage(task.imageName);
+		await deleteUnusedTaskImage(task.imageName);
 	}
 
 	return { success: true, imageName };

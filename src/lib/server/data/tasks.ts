@@ -3,7 +3,7 @@ import type { TaskCategory } from "#lib/domain/task.ts";
 import type { TaskSubcategory } from "#lib/domain/task.ts";
 import { users } from "../db/auth.schema";
 import { evaluations, practiceSessions, tasks } from "../db/app.schema";
-import { getDatabase } from "../db/index.ts";
+import { getDatabase, type AppDb } from "../db/index.ts";
 
 export type TaskDifficulty = "beginner" | "intermediate" | "advanced";
 
@@ -22,8 +22,8 @@ export function insertTask(values: NewTask) {
 	return getDatabase().insert(tasks).values(values).returning({ id: tasks.id });
 }
 
-export function findTaskById(taskId: string) {
-	return getDatabase().query.tasks.findFirst({
+export function findTaskById(taskId: string, db: AppDb = getDatabase()) {
+	return db.query.tasks.findFirst({
 		where: { id: taskId }
 	});
 }
@@ -42,7 +42,7 @@ export function findPracticableTaskCategory(taskId: string, userId: string) {
 
 export function findOwnedTask(userId: string, taskId: string) {
 	return getDatabase().query.tasks.findFirst({
-		where: { id: taskId, userId }
+		where: { id: taskId, userId, deletedAt: { isNull: true } }
 	});
 }
 
@@ -58,15 +58,25 @@ export async function updateOwnedTask(
 	const result = await getDatabase()
 		.update(tasks)
 		.set(data)
-		.where(and(eq(tasks.id, taskId), eq(tasks.userId, userId)));
+		.where(and(eq(tasks.id, taskId), eq(tasks.userId, userId), isNull(tasks.deletedAt)));
 	return result.meta.changes > 0;
 }
 
 export async function deleteOwnedTask(userId: string, taskId: string): Promise<boolean> {
 	const result = await getDatabase()
 		.delete(tasks)
-		.where(and(eq(tasks.id, taskId), eq(tasks.userId, userId)));
+		.where(and(eq(tasks.id, taskId), eq(tasks.userId, userId), isNull(tasks.deletedAt)));
 	return result.meta.changes > 0;
+}
+
+/** Archived versions still need their images for existing practice sessions. */
+export async function isTaskImageReferenced(imageName: string): Promise<boolean> {
+	const [reference] = await getDatabase()
+		.select({ id: tasks.id })
+		.from(tasks)
+		.where(eq(tasks.imageName, imageName))
+		.limit(1);
+	return Boolean(reference);
 }
 
 /** Learner practice sessions attached to a task, newest first. */
@@ -106,22 +116,26 @@ export async function createTaskVersion(
 	const [created] = await insertTask({
 		userId: source.userId,
 		category: source.category,
-		subcategory: changes.subcategory ?? source.subcategory,
-		topic: changes.topic ?? source.topic,
-		difficulty: changes.difficulty ?? source.difficulty,
+		subcategory: changes.subcategory !== undefined ? changes.subcategory : source.subcategory,
+		topic: changes.topic !== undefined ? changes.topic : source.topic,
+		difficulty: changes.difficulty !== undefined ? changes.difficulty : source.difficulty,
 		prompt: changes.prompt ?? source.prompt,
-		imageName: changes.imageName ?? source.imageName,
+		imageName: changes.imageName !== undefined ? changes.imageName : source.imageName,
 		published: changes.published ?? source.published
 	});
 	return created.id;
 }
 
 /** Soft-archives an active task; `false` means it was changed concurrently. */
-export async function archiveTask(taskId: string): Promise<boolean> {
+export async function archiveTask(taskId: string, expectedUpdatedAt?: Date): Promise<boolean> {
 	const result = await getDatabase()
 		.update(tasks)
 		.set({ deletedAt: new Date(), published: false })
-		.where(and(eq(tasks.id, taskId), isNull(tasks.deletedAt)));
+		.where(and(
+			eq(tasks.id, taskId),
+			isNull(tasks.deletedAt),
+			expectedUpdatedAt ? eq(tasks.updatedAt, expectedUpdatedAt) : undefined
+		));
 	return result.meta.changes === 1;
 }
 
@@ -145,6 +159,27 @@ export async function setSystemTaskPublished(taskId: string, published: boolean)
 		.update(tasks)
 		.set({ published })
 		.where(and(eq(tasks.id, taskId), isNull(tasks.deletedAt), isNull(tasks.userId)));
+	return result.meta.changes === 1;
+}
+
+/** Moves a personal task into the shared bank without changing existing session links. */
+export async function sharePersonalTask(
+	taskId: string,
+	ownerId: string,
+	updatedAt: Date,
+	db: AppDb = getDatabase()
+): Promise<boolean> {
+	const result = await db
+		.update(tasks)
+		.set({ userId: null, published: true })
+		.where(
+			and(
+				eq(tasks.id, taskId),
+				eq(tasks.userId, ownerId),
+				eq(tasks.updatedAt, updatedAt),
+				isNull(tasks.deletedAt)
+			)
+		);
 	return result.meta.changes === 1;
 }
 
@@ -259,7 +294,7 @@ export type AdminTaskFilters = {
 	search: string;
 	category: "all" | TaskCategory;
 	source: "all" | "system" | "personal";
-	visibility: "all" | "shown" | "hidden";
+	visibility: "all" | "shown" | "hidden" | "private";
 	status: "active" | "archived";
 };
 
@@ -268,8 +303,13 @@ function adminTaskConditions(filters: AdminTaskFilters) {
 	if (filters.category !== "all") conditions.push(eq(tasks.category, filters.category));
 	if (filters.source === "system") conditions.push(isNull(tasks.userId));
 	if (filters.source === "personal") conditions.push(sql`${tasks.userId} IS NOT NULL`);
-	if (filters.visibility === "shown") conditions.push(eq(tasks.published, true));
-	if (filters.visibility === "hidden") conditions.push(eq(tasks.published, false));
+	if (filters.visibility === "shown") {
+		conditions.push(and(isNull(tasks.userId), eq(tasks.published, true))!);
+	}
+	if (filters.visibility === "hidden") {
+		conditions.push(and(isNull(tasks.userId), eq(tasks.published, false))!);
+	}
+	if (filters.visibility === "private") conditions.push(sql`${tasks.userId} IS NOT NULL`);
 	if (filters.status === "active") conditions.push(isNull(tasks.deletedAt));
 	if (filters.status === "archived") conditions.push(sql`${tasks.deletedAt} IS NOT NULL`);
 	if (filters.search) {
@@ -281,20 +321,21 @@ function adminTaskConditions(filters: AdminTaskFilters) {
 	return conditions.length ? and(...conditions) : undefined;
 }
 
-export async function countAdminTasks(filters: AdminTaskFilters) {
-	const [row] = await getDatabase()
+export async function countAdminTasks(filters: AdminTaskFilters, db: AppDb = getDatabase()) {
+	const [row] = await db
 		.select({ total: count() })
 		.from(tasks)
 		.where(adminTaskConditions(filters));
 	return row?.total ?? 0;
 }
 
-export function listAdminTasks(filters: AdminTaskFilters) {
-	return getDatabase()
+export function listAdminTasks(filters: AdminTaskFilters, db: AppDb = getDatabase()) {
+	return db
 		.select({
 			id: tasks.id,
 			userId: tasks.userId,
 			ownerName: users.name,
+			ownerEmail: users.email,
 			category: tasks.category,
 			subcategory: tasks.subcategory,
 			topic: tasks.topic,

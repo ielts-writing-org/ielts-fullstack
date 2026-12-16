@@ -9,6 +9,7 @@
 		createAdminTask,
 		removeAdminTaskImage,
 		restoreAdminTask,
+		shareAdminTask,
 		setAdminTaskVisibility,
 		updateAdminTask
 	} from "#lib/remotes/admin-tasks.remote.ts";
@@ -28,13 +29,14 @@
 		prompt: string;
 		imageName: string | null;
 		published: boolean;
+		isPersonal: boolean;
 	};
 	let data = $state<Result | null>(null);
 	let editor = $state<Editor | null>(null);
 	let search = $state("");
 	let category = $state<"all" | "1" | "2">("all");
 	let source = $state<"all" | "system" | "personal">("all");
-	let visibility = $state<"all" | "shown" | "hidden">("all");
+	let visibility = $state<"all" | "shown" | "hidden" | "private">("all");
 	let status = $state<"active" | "archived">("active");
 	let page = $state(1);
 	let loading = $state(true);
@@ -47,19 +49,31 @@
 	let previewUrl = $state<string | null>(null);
 	let hasImage = $state(false);
 	const pageSize = 15;
+	let loadVersion = 0;
 	const subcategories = $derived(editor ? getTaskSubcategories(editor.category) : []);
 
 	async function load() {
+		const version = ++loadVersion;
 		loading = true;
 		loadError = "";
 		try {
 			const query = getAdminTasks({ page, pageSize, search, category, source, visibility, status });
 			await query.refresh();
-			data = await query;
+			const result = await query;
+			if (version !== loadVersion) return;
+			const lastPage = Math.max(1, Math.ceil(result.total / pageSize));
+			if (page > lastPage) {
+				page = lastPage;
+				await load();
+				return;
+			}
+			data = result;
 		} catch (cause) {
-			loadError = cause instanceof Error ? cause.message : "Could not load question bank.";
+			if (version === loadVersion) {
+				loadError = cause instanceof Error ? cause.message : "Could not load question bank.";
+			}
 		} finally {
-			loading = false;
+			if (version === loadVersion) loading = false;
 		}
 	}
 	onMount(() => void load());
@@ -89,7 +103,8 @@
 			difficulty: "",
 			prompt: "",
 			imageName: null,
-			published: true
+			published: true,
+			isPersonal: false
 		};
 	}
 	function startEdit(task: Task) {
@@ -104,7 +119,8 @@
 			difficulty: task.difficulty ?? "",
 			prompt: task.prompt,
 			imageName: task.image,
-			published: task.published
+			published: task.userId === null && task.published,
+			isPersonal: task.userId !== null
 		};
 	}
 	function chooseImage(event: Event) {
@@ -135,11 +151,13 @@
 	});
 	async function finishImageUpload() {
 		const nextId = saveAdminTaskImage.result?.taskId;
-		if (editor && nextId) editor = { ...editor, taskId: nextId };
+		if (editor && nextId) editor = { ...editor, taskId: nextId, imageName: saveAdminTaskImage.result?.imageName ?? null };
 		clearSelectedImage();
 		hasImage = true;
 		saveAdminTaskImage.element?.reset();
-		message = editor?.published
+		message = editor?.isPersonal
+			? "Image uploaded. This personal question is available only to its owner."
+			: editor?.published
 			? "Image uploaded and question shown in the task library. The prior version remains available to existing sessions."
 			: "Image uploaded. The prior task version remains available to existing sessions.";
 		messageIsError = false;
@@ -188,12 +206,22 @@
 		messageIsError = false;
 		try {
 			const publishWhenReady = editor.published;
+			const input = {
+				category: editor.category,
+				subcategory: editor.subcategory,
+				topic: editor.topic,
+				difficulty: editor.difficulty,
+				prompt: editor.prompt,
+				published: !editor.isPersonal && editor.published
+			};
 			const saved = editor.taskId
-				? await updateAdminTask({ ...editor, taskId: editor.taskId })
-				: await createAdminTask(editor);
+				? await updateAdminTask({ ...input, taskId: editor.taskId })
+				: await createAdminTask(input);
 			editor = { ...editor, taskId: saved.taskId, published: publishWhenReady };
 			if (editor.category === "2") hasImage = false;
-			message = saved.published
+			message = editor.isPersonal
+				? "Personal question saved. Only its owner can use it."
+				: saved.published
 				? "Question saved and shown in the task library."
 				: editor.published && editor.category === "1"
 					? selectedImage
@@ -245,7 +273,7 @@
 		message = "";
 		try {
 			const result = await removeAdminTaskImage({ taskId: editor.taskId });
-			editor = { ...editor, taskId: result.taskId, published: false };
+			editor = { ...editor, taskId: result.taskId, imageName: null, published: false };
 			hasImage = false;
 			message = "Image removed from the active task version; the prior version was preserved.";
 			messageIsError = false;
@@ -264,7 +292,8 @@
 		<p class="text-xs font-bold tracking-[0.14em] text-primary uppercase">Content management</p>
 		<h1 class="mt-1 text-3xl font-bold tracking-tight">Question Bank</h1>
 		<p class="mt-1 max-w-2xl text-sm text-base-content/70">
-			Manage system and personal tasks, including archived versions used by existing sessions.
+			Manage the shared question bank and personal questions. Personal questions are visible only
+			to their owner until you make them shared.
 		</p>
 	</div>
 	<button class="btn btn-primary" disabled={busy} onclick={startCreate}>Add question</button>
@@ -314,8 +343,8 @@
 			<span class="admin-field-label">Source</span>
 			<select class="select-bordered select w-full" bind:value={source} onchange={filterChanged}>
 				<option value="all">All sources</option>
-				<option value="system">System</option>
-				<option value="personal">Personal</option>
+				<option value="system">Shared bank</option>
+				<option value="personal">Personal questions</option>
 			</select>
 		</label>
 		<label class="admin-field">
@@ -325,8 +354,9 @@
 				bind:value={visibility}
 				onchange={filterChanged}>
 				<option value="all">All visibility</option>
-				<option value="shown">Shown</option>
-				<option value="hidden">Hidden</option>
+				<option value="shown">All learners</option>
+				<option value="hidden">Hidden shared questions</option>
+				<option value="private">Owner only</option>
 			</select>
 		</label>
 		<label class="admin-field">
@@ -346,7 +376,9 @@
 				<div>
 					<p class="text-xs font-bold tracking-wider text-primary uppercase">Question editor</p>
 					<h2 class="mt-1 text-xl font-bold">
-						{editor.taskId ? "Edit question version" : "New system question"}
+						{editor.taskId
+							? editor.isPersonal ? "Edit personal question" : "Edit shared question"
+							: "New shared question"}
 					</h2>
 				</div>
 				<button class="btn btn-ghost btn-sm" disabled={busy} onclick={closeEditor}>Close</button>
@@ -399,6 +431,12 @@
 					</select>
 				</label>
 			</div>
+			{#if editor.isPersonal}
+				<p class="rounded-xl bg-info/10 p-3 text-sm">
+					This is a personal question. Saving changes keeps it available only to its owner.
+					To publish it for all learners, save and close the editor, then choose Make shared.
+				</p>
+			{:else}
 			<label class="flex items-start gap-3 rounded-xl bg-base-200/50 p-3">
 				<input
 					class="checkbox mt-0.5 checkbox-primary"
@@ -413,6 +451,7 @@
 					</span>
 				</span>
 			</label>
+			{/if}
 			<label class="admin-field">
 				<span class="admin-field-label">Prompt</span>
 				<textarea
@@ -426,7 +465,8 @@
 				<div class="flex flex-col gap-4 rounded-2xl bg-base-200/60 p-4 sm:p-5">
 					<div>
 						<h3 class="font-semibold">
-							Task 1 image <span class="text-error">Required to publish</span>
+							Task 1 image <span class="text-error"
+								>{editor.isPersonal ? "Required to share" : "Required to publish"}</span>
 						</h3>
 						<p class="mt-1 text-sm text-base-content/65">
 							You can select the chart before saving. It uploads automatically after the question is
@@ -515,23 +555,39 @@
 {:else if data?.tasks.length}
 	<div class="grid gap-4 lg:grid-cols-2">
 		{#each data.tasks as task (task.id)}
+			{@const isPersonal = task.userId !== null}
 			<article class="admin-panel">
 				<div class="card-body gap-4 p-4 sm:p-5">
 					<div class="flex flex-wrap items-center gap-2">
-						<span class="badge badge-primary">Task {task.category}</span>
-						<span class="badge">
-							{task.userId ? `Personal · ${task.ownerName ?? "account"}` : "System"}
-						</span>
-						{#if task.subcategory}
-							<span class="badge badge-ghost">{getTaskSubcategoryLabel(task.subcategory)}</span>
-						{/if}
-						<span
+						<span class="badge badge-outline">Task {task.category}</span><span
+							class="badge badge-soft"
+							class:badge-info={isPersonal}
+							class:badge-primary={!isPersonal}
+							>{isPersonal ? "Personal question" : "Shared bank"}</span
+						>{#if task.subcategory}<span class="badge badge-ghost"
+								>{getTaskSubcategoryLabel(task.subcategory)}</span
+							>{/if}<span
 							class="badge"
-							class:badge-success={task.published}
-							class:badge-warning={!task.published}>
-							{task.deletedAt ? "Archived" : task.published ? "Shown" : "Hidden"}
-						</span>
+							class:badge-success={!task.deletedAt && !isPersonal && task.published}
+							class:badge-warning={!task.deletedAt && !isPersonal && !task.published}
+							>{task.deletedAt
+								? "Archived"
+								: isPersonal ? "Owner only" : task.published ? "All learners" : "Hidden"}</span>
 					</div>
+					{#if isPersonal}
+						<p class="text-sm text-base-content/75">
+							<span class="font-semibold">Owner:</span> {task.ownerName ?? "Unknown account"}
+							{#if task.ownerEmail}<span class="break-all">· {task.ownerEmail}</span>{/if}
+						</p>
+					{:else}
+						<p class="text-sm text-base-content/75">
+							{task.deletedAt
+								? "Archived shared question. Existing practice sessions are preserved."
+								: task.published
+									? "Available in every learner's task library."
+									: "Shared question hidden from learner task libraries."}
+						</p>
+					{/if}
 					{#if task.image}<img
 							src={getTaskImageUrl(task.image)}
 							alt="Question chart"
@@ -550,28 +606,39 @@
 									if (window.confirm("Restore this archived question?"))
 										void mutate(
 											() => restoreAdminTask({ taskId: task.id }),
-											"Question restored as hidden."
+											isPersonal ? "Personal question restored for its owner." : "Shared question restored as hidden."
 										);
-								}}>
-								Restore
-							</button>
+								}}>Restore</button>
 						{:else}
+							{#if isPersonal}
+								<button
+									class="btn btn-primary btn-sm"
+									disabled={busy || !task.prompt.trim() || (task.category === "1" && !task.image)}
+									title={!task.prompt.trim()
+										? "Add a question prompt before sharing."
+										: task.category === "1" && !task.image
+											? "Add a Task 1 image before sharing."
+											: "Move this question to the shared bank and publish it for all learners."}
+									onclick={() => {
+										if (window.confirm(
+											"Make this personal question shared? All learners will be able to use it, and only admins will be able to edit it. Existing practice sessions keep their content."
+										)) void mutate(
+											() => shareAdminTask({ taskId: task.id }),
+											"Question moved to the shared bank and published for all learners."
+										);
+									}}>Make shared</button>
+							{:else}
 							<button
 								class="btn btn-sm"
-								disabled={busy || (task.category === "1" && !task.image)}
+								disabled={busy || (!task.published && task.category === "1" && !task.image)}
 								onclick={() =>
 									void mutate(
 										() => setAdminTaskVisibility({ taskId: task.id, published: !task.published }),
 										`Question ${task.published ? "hidden" : "shown"}.`
-									)}>
-								{task.published ? "Hide" : "Show"}
-							</button>
-							<button
-								class="btn btn-outline btn-sm"
-								disabled={busy}
-								onclick={() => startEdit(task)}>
-								Edit
-							</button>
+									)}>{task.published ? "Hide" : "Show"}</button>
+							{/if}
+							<button class="btn btn-outline btn-sm" disabled={busy} onclick={() => startEdit(task)}
+								>Edit</button>
 							<button
 								class="btn btn-ghost text-error btn-sm"
 								disabled={busy}
