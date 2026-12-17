@@ -15,7 +15,7 @@
 		{
 			value: "timed" as const,
 			icon: AlarmClock,
-			title: `Timed — ${getTimeLimitInMinutes(category)} minutes`,
+			title: `Timed - ${getTimeLimitInMinutes(category)} minutes`,
 			description: "Exam conditions. The timer starts with the editor and warns you at the end."
 		},
 		{

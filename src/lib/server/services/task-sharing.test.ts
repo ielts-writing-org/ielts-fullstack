@@ -21,7 +21,9 @@ import { shareTaskWithAllLearners as shareQuestion } from "./task-sharing.ts";
 const state = vi.hoisted(() => ({ binding: undefined as D1Database | undefined, head: vi.fn() }));
 vi.mock("cloudflare:workers", () => ({
 	env: {
-		get IELTS_WRITING_DB() { return state.binding; },
+		get IELTS_WRITING_DB() {
+			return state.binding;
+		},
 		IELTS_WRITING_BUCKET: { head: state.head }
 	}
 }));
@@ -69,7 +71,9 @@ const adminFilters: AdminTaskFilters = {
 	status: "active"
 };
 
-async function personalTask(overrides: { category?: "1" | "2"; prompt?: string; imageName?: string } = {}) {
+async function personalTask(
+	overrides: { category?: "1" | "2"; prompt?: string; imageName?: string } = {}
+) {
 	const [created] = await insertTask({
 		userId: "owner",
 		category: "2",
@@ -117,7 +121,8 @@ describe("sharing a selected personal question", () => {
 	it("publishes only the selected question for other learners and preserves the existing session", async () => {
 		const selectedId = await personalTask();
 		const otherId = await personalTask({ prompt: "Another private question." });
-		sqlite.prepare("INSERT INTO practice_sessions (id, task_id, user_id, response) VALUES (?, ?, ?, ?)")
+		sqlite
+			.prepare("INSERT INTO practice_sessions (id, task_id, user_id, response) VALUES (?, ?, ?, ?)")
 			.run("session", selectedId, "owner", "The learner's existing response.");
 		expect(await listLearnerTasks("other", learnerFilters, { page: 1, perPage: 20 })).toEqual([]);
 
@@ -126,18 +131,30 @@ describe("sharing a selected personal question", () => {
 		const visible = await listLearnerTasks("other", learnerFilters, { page: 1, perPage: 20 });
 		expect(visible.map((task) => task.id)).toEqual([selectedId]);
 		expect(await findTaskById(otherId)).toMatchObject({ userId: "owner" });
-		expect(sqlite.prepare("SELECT task_id, response FROM practice_sessions WHERE id = 'session'").get())
-			.toMatchObject({ task_id: selectedId, response: "The learner's existing response." });
-		const audit = sqlite.prepare("SELECT actor_user_id, action, target_id, metadata FROM admin_audit_logs").get();
-		expect(audit).toMatchObject({ actor_user_id: "admin", action: "task.share", target_id: selectedId });
-		expect(JSON.parse(audit!.metadata as string)).toMatchObject({ previousOwnerId: "owner", published: true });
+		expect(
+			sqlite.prepare("SELECT task_id, response FROM practice_sessions WHERE id = 'session'").get()
+		).toMatchObject({ task_id: selectedId, response: "The learner's existing response." });
+		const audit = sqlite
+			.prepare("SELECT actor_user_id, action, target_id, metadata FROM admin_audit_logs")
+			.get();
+		expect(audit).toMatchObject({
+			actor_user_id: "admin",
+			action: "task.share",
+			target_id: selectedId
+		});
+		expect(JSON.parse(audit!.metadata as string)).toMatchObject({
+			previousOwnerId: "owner",
+			published: true
+		});
 	});
 
 	it("prevents the former owner from editing or deleting the shared question", async () => {
 		const id = await personalTask();
 		await shareTaskWithAllLearners(id, "admin");
 
-		expect(await updateOwnedTask("owner", id, { prompt: "Changed from a stale editor." })).toBe(false);
+		expect(await updateOwnedTask("owner", id, { prompt: "Changed from a stale editor." })).toBe(
+			false
+		);
 		expect(await deleteOwnedTask("owner", id)).toBe(false);
 		expect(await findTaskById(id)).toMatchObject({ userId: null, published: true });
 	});
@@ -147,15 +164,23 @@ describe("sharing a selected personal question", () => {
 		await expect(shareTaskWithAllLearners(noImage, "admin")).rejects.toMatchObject({ status: 400 });
 		const missingImage = await personalTask({ category: "1", imageName: "missing.webp" });
 		state.head.mockResolvedValue(null);
-		await expect(shareTaskWithAllLearners(missingImage, "admin")).rejects.toMatchObject({ status: 400 });
-		expect((await listAdminTasks(adminFilters)).every((task) => task.userId === "owner")).toBe(true);
+		await expect(shareTaskWithAllLearners(missingImage, "admin")).rejects.toMatchObject({
+			status: 400
+		});
+		expect((await listAdminTasks(adminFilters)).every((task) => task.userId === "owner")).toBe(
+			true
+		);
 	});
 
 	it("retains the original Task 1 image when sharing", async () => {
 		const id = await personalTask({ category: "1", imageName: "chart.webp" });
 		await shareTaskWithAllLearners(id, "admin");
 		expect(state.head).toHaveBeenCalledWith("images/chart.webp");
-		expect(await findTaskById(id)).toMatchObject({ userId: null, imageName: "chart.webp", published: true });
+		expect(await findTaskById(id)).toMatchObject({
+			userId: null,
+			imageName: "chart.webp",
+			published: true
+		});
 	});
 
 	it("rejects blank, archived, missing and already shared questions", async () => {
@@ -163,8 +188,12 @@ describe("sharing a selected personal question", () => {
 		await expect(shareTaskWithAllLearners(blank, "admin")).rejects.toMatchObject({ status: 400 });
 		const archived = await personalTask();
 		sqlite.prepare("UPDATE tasks SET deleted_at = 100 WHERE id = ?").run(archived);
-		await expect(shareTaskWithAllLearners(archived, "admin")).rejects.toMatchObject({ status: 404 });
-		await expect(shareTaskWithAllLearners("missing", "admin")).rejects.toMatchObject({ status: 404 });
+		await expect(shareTaskWithAllLearners(archived, "admin")).rejects.toMatchObject({
+			status: 404
+		});
+		await expect(shareTaskWithAllLearners("missing", "admin")).rejects.toMatchObject({
+			status: 404
+		});
 		const shared = await personalTask();
 		await shareTaskWithAllLearners(shared, "admin");
 		await expect(shareTaskWithAllLearners(shared, "admin")).rejects.toMatchObject({ status: 400 });
@@ -201,10 +230,13 @@ describe("sharing a selected personal question", () => {
 		expect(await countAdminTasks({ ...adminFilters, visibility: "private" })).toBe(1);
 		expect(await countAdminTasks({ ...adminFilters, visibility: "shown" })).toBe(1);
 		expect(await countAdminTasks({ ...adminFilters, source: "system" })).toBe(2);
-		expect(await listLearnerTasks("other", learnerFilters, { page: 1, perPage: 20 }))
-			.toEqual([expect.objectContaining({ id: shared })]);
-		expect((await listAdminTasks({ ...adminFilters, visibility: "private" }))[0])
-			.toMatchObject({ ownerName: "Owner", ownerEmail: "owner@example.test" });
+		expect(await listLearnerTasks("other", learnerFilters, { page: 1, perPage: 20 })).toEqual([
+			expect.objectContaining({ id: shared })
+		]);
+		expect((await listAdminTasks({ ...adminFilters, visibility: "private" }))[0]).toMatchObject({
+			ownerName: "Owner",
+			ownerEmail: "owner@example.test"
+		});
 	});
 
 	it("removes an image from the new version and preserves the archived session's image", async () => {
@@ -212,7 +244,11 @@ describe("sharing a selected personal question", () => {
 		const versionId = await createTaskVersion(id, { imageName: null, published: false });
 		await archiveTask(id);
 
-		expect(await findTaskById(versionId!)).toMatchObject({ imageName: null, userId: "owner", published: false });
+		expect(await findTaskById(versionId!)).toMatchObject({
+			imageName: null,
+			userId: "owner",
+			published: false
+		});
 		expect(await findTaskById(id)).toMatchObject({ imageName: "original.webp" });
 		expect(await isTaskImageReferenced("original.webp")).toBe(true);
 		expect(await isTaskImageReferenced("unused.webp")).toBe(false);
@@ -223,7 +259,9 @@ describe("sharing a selected personal question", () => {
 		await archiveTask(id);
 
 		expect(await findOwnedTask("owner", id)).toBeUndefined();
-		expect(await updateOwnedTask("owner", id, { prompt: "Overwrite historical content." })).toBe(false);
+		expect(await updateOwnedTask("owner", id, { prompt: "Overwrite historical content." })).toBe(
+			false
+		);
 		expect(await deleteOwnedTask("owner", id)).toBe(false);
 	});
 
@@ -233,6 +271,10 @@ describe("sharing a selected personal question", () => {
 		await shareTaskWithAllLearners(id, "admin");
 
 		expect(await archiveTask(id, old!.updatedAt)).toBe(false);
-		expect(await findTaskById(id)).toMatchObject({ userId: null, published: true, deletedAt: null });
+		expect(await findTaskById(id)).toMatchObject({
+			userId: null,
+			published: true,
+			deletedAt: null
+		});
 	});
 });

@@ -3,7 +3,6 @@ import { error } from "@sveltejs/kit";
 import { isValidSubcategory } from "#lib/domain/task.ts";
 import { getAdminSession } from "#lib/server/auth/session.ts";
 import { recordAdminAction } from "#lib/server/data/admin-audit-logs.ts";
-import { getDatabase } from "#lib/server/db/index.ts";
 import { shareTaskWithAllLearners } from "#lib/server/services/task-sharing.ts";
 import {
 	countAdminTasks,
@@ -72,7 +71,8 @@ export const updateAdminTask = command(updateAdminTaskInput, async ({ taskId, ..
 	if (!old || old.deletedAt) error(404, "Active task not found.");
 	const imageName = input.category === "1" && old.category === "1" ? old.imageName : null;
 	const imageAvailable = imageName ? Boolean(await taskImageExists(imageName)) : false;
-	const published = old.userId === null && input.published && (input.category === "2" || imageAvailable);
+	const published =
+		old.userId === null && input.published && (input.category === "2" || imageAvailable);
 	const [created] = await insertTask({
 		userId: old.userId,
 		category: input.category,
@@ -118,7 +118,7 @@ export const setAdminTaskVisibility = command(
 
 export const shareAdminTask = command(adminTaskIdInput, async ({ taskId }) => {
 	const { user } = await getAdminSession(getRequestEvent().locals);
-	return shareTaskWithAllLearners(taskId, user.id, getDatabase());
+	return shareTaskWithAllLearners(taskId, user.id);
 });
 
 export const archiveAdminTask = command(adminTaskIdInput, async ({ taskId }) => {

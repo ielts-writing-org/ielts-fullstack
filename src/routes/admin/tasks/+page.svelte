@@ -151,15 +151,20 @@
 	});
 	async function finishImageUpload() {
 		const nextId = saveAdminTaskImage.result?.taskId;
-		if (editor && nextId) editor = { ...editor, taskId: nextId, imageName: saveAdminTaskImage.result?.imageName ?? null };
+		if (editor && nextId)
+			editor = {
+				...editor,
+				taskId: nextId,
+				imageName: saveAdminTaskImage.result?.imageName ?? null
+			};
 		clearSelectedImage();
 		hasImage = true;
 		saveAdminTaskImage.element?.reset();
 		message = editor?.isPersonal
 			? "Image uploaded. This personal question is available only to its owner."
 			: editor?.published
-			? "Image uploaded and question shown in the task library. The prior version remains available to existing sessions."
-			: "Image uploaded. The prior task version remains available to existing sessions.";
+				? "Image uploaded and question shown in the task library. The prior version remains available to existing sessions."
+				: "Image uploaded. The prior task version remains available to existing sessions.";
 		messageIsError = false;
 		await load();
 	}
@@ -222,12 +227,12 @@
 			message = editor.isPersonal
 				? "Personal question saved. Only its owner can use it."
 				: saved.published
-				? "Question saved and shown in the task library."
-				: editor.published && editor.category === "1"
-					? selectedImage
-						? "Question saved as hidden. Upload the selected image to publish this Task 1 question."
-						: "Question saved as hidden. Upload a Task 1 image to publish it."
-					: "Question saved as hidden. It will not appear in the task library until you show it.";
+					? "Question saved and shown in the task library."
+					: editor.published && editor.category === "1"
+						? selectedImage
+							? "Question saved as hidden. Upload the selected image to publish this Task 1 question."
+							: "Question saved as hidden. Upload a Task 1 image to publish it."
+						: "Question saved as hidden. It will not appear in the task library until you show it.";
 			messageIsError = false;
 			await load();
 			if (editor.category === "1" && selectedImage) {
@@ -292,8 +297,8 @@
 		<p class="text-xs font-bold tracking-[0.14em] text-primary uppercase">Content management</p>
 		<h1 class="mt-1 text-3xl font-bold tracking-tight">Question Bank</h1>
 		<p class="mt-1 max-w-2xl text-sm text-base-content/70">
-			Manage the shared question bank and personal questions. Personal questions are visible only
-			to their owner until you make them shared.
+			Manage the shared question bank and personal questions. Personal questions are visible only to
+			their owner until you make them shared.
 		</p>
 	</div>
 	<button class="btn btn-primary" disabled={busy} onclick={startCreate}>Add question</button>
@@ -377,7 +382,9 @@
 					<p class="text-xs font-bold tracking-wider text-primary uppercase">Question editor</p>
 					<h2 class="mt-1 text-xl font-bold">
 						{editor.taskId
-							? editor.isPersonal ? "Edit personal question" : "Edit shared question"
+							? editor.isPersonal
+								? "Edit personal question"
+								: "Edit shared question"
 							: "New shared question"}
 					</h2>
 				</div>
@@ -433,24 +440,24 @@
 			</div>
 			{#if editor.isPersonal}
 				<p class="rounded-xl bg-info/10 p-3 text-sm">
-					This is a personal question. Saving changes keeps it available only to its owner.
-					To publish it for all learners, save and close the editor, then choose Make shared.
+					This is a personal question. Saving changes keeps it available only to its owner. To
+					publish it for all learners, save and close the editor, then choose Make shared.
 				</p>
 			{:else}
-			<label class="flex items-start gap-3 rounded-xl bg-base-200/50 p-3">
-				<input
-					class="checkbox mt-0.5 checkbox-primary"
-					type="checkbox"
-					disabled={busy}
-					bind:checked={editor.published} />
-				<span>
-					<span class="block font-semibold">Show in the task library</span>
-					<span class="mt-1 block text-sm text-base-content/65">
-						Task 2 appears after saving. Task 1 appears after its required image is uploaded.
-						Uncheck to keep this question hidden.
+				<label class="flex items-start gap-3 rounded-xl bg-base-200/50 p-3">
+					<input
+						class="checkbox mt-0.5 checkbox-primary"
+						type="checkbox"
+						disabled={busy}
+						bind:checked={editor.published} />
+					<span>
+						<span class="block font-semibold">Show in the task library</span>
+						<span class="mt-1 block text-sm text-base-content/65">
+							Task 2 appears after saving. Task 1 appears after its required image is uploaded.
+							Uncheck to keep this question hidden.
+						</span>
 					</span>
-				</span>
-			</label>
+				</label>
 			{/if}
 			<label class="admin-field">
 				<span class="admin-field-label">Prompt</span>
@@ -465,8 +472,9 @@
 				<div class="flex flex-col gap-4 rounded-2xl bg-base-200/60 p-4 sm:p-5">
 					<div>
 						<h3 class="font-semibold">
-							Task 1 image <span class="text-error"
-								>{editor.isPersonal ? "Required to share" : "Required to publish"}</span>
+							Task 1 image <span class="text-error">
+								{editor.isPersonal ? "Required to share" : "Required to publish"}
+							</span>
 						</h3>
 						<p class="mt-1 text-sm text-base-content/65">
 							You can select the chart before saving. It uploads automatically after the question is
@@ -562,21 +570,27 @@
 						<span class="badge badge-outline">Task {task.category}</span><span
 							class="badge badge-soft"
 							class:badge-info={isPersonal}
-							class:badge-primary={!isPersonal}
-							>{isPersonal ? "Personal question" : "Shared bank"}</span
-						>{#if task.subcategory}<span class="badge badge-ghost"
-								>{getTaskSubcategoryLabel(task.subcategory)}</span
-							>{/if}<span
+							class:badge-primary={!isPersonal}>
+							{isPersonal ? "Personal question" : "Shared bank"}
+						</span>{#if task.subcategory}<span class="badge badge-ghost">
+								{getTaskSubcategoryLabel(task.subcategory)}
+							</span>{/if}<span
 							class="badge"
 							class:badge-success={!task.deletedAt && !isPersonal && task.published}
-							class:badge-warning={!task.deletedAt && !isPersonal && !task.published}
-							>{task.deletedAt
+							class:badge-warning={!task.deletedAt && !isPersonal && !task.published}>
+							{task.deletedAt
 								? "Archived"
-								: isPersonal ? "Owner only" : task.published ? "All learners" : "Hidden"}</span>
+								: isPersonal
+									? "Owner only"
+									: task.published
+										? "All learners"
+										: "Hidden"}
+						</span>
 					</div>
 					{#if isPersonal}
 						<p class="text-sm text-base-content/75">
-							<span class="font-semibold">Owner:</span> {task.ownerName ?? "Unknown account"}
+							<span class="font-semibold">Owner:</span>
+							{task.ownerName ?? "Unknown account"}
 							{#if task.ownerEmail}<span class="break-all">· {task.ownerEmail}</span>{/if}
 						</p>
 					{:else}
@@ -606,9 +620,13 @@
 									if (window.confirm("Restore this archived question?"))
 										void mutate(
 											() => restoreAdminTask({ taskId: task.id }),
-											isPersonal ? "Personal question restored for its owner." : "Shared question restored as hidden."
+											isPersonal
+												? "Personal question restored for its owner."
+												: "Shared question restored as hidden."
 										);
-								}}>Restore</button>
+								}}>
+								Restore
+							</button>
 						{:else}
 							{#if isPersonal}
 								<button
@@ -620,25 +638,36 @@
 											? "Add a Task 1 image before sharing."
 											: "Move this question to the shared bank and publish it for all learners."}
 									onclick={() => {
-										if (window.confirm(
-											"Make this personal question shared? All learners will be able to use it, and only admins will be able to edit it. Existing practice sessions keep their content."
-										)) void mutate(
-											() => shareAdminTask({ taskId: task.id }),
-											"Question moved to the shared bank and published for all learners."
-										);
-									}}>Make shared</button>
+										if (
+											window.confirm(
+												"Make this personal question shared? All learners will be able to use it, and only admins will be able to edit it. Existing practice sessions keep their content."
+											)
+										)
+											void mutate(
+												() => shareAdminTask({ taskId: task.id }),
+												"Question moved to the shared bank and published for all learners."
+											);
+									}}>
+									Make shared
+								</button>
 							{:else}
-							<button
-								class="btn btn-sm"
-								disabled={busy || (!task.published && task.category === "1" && !task.image)}
-								onclick={() =>
-									void mutate(
-										() => setAdminTaskVisibility({ taskId: task.id, published: !task.published }),
-										`Question ${task.published ? "hidden" : "shown"}.`
-									)}>{task.published ? "Hide" : "Show"}</button>
+								<button
+									class="btn btn-sm"
+									disabled={busy || (!task.published && task.category === "1" && !task.image)}
+									onclick={() =>
+										void mutate(
+											() => setAdminTaskVisibility({ taskId: task.id, published: !task.published }),
+											`Question ${task.published ? "hidden" : "shown"}.`
+										)}>
+									{task.published ? "Hide" : "Show"}
+								</button>
 							{/if}
-							<button class="btn btn-outline btn-sm" disabled={busy} onclick={() => startEdit(task)}
-								>Edit</button>
+							<button
+								class="btn btn-outline btn-sm"
+								disabled={busy}
+								onclick={() => startEdit(task)}>
+								Edit
+							</button>
 							<button
 								class="btn btn-ghost text-error btn-sm"
 								disabled={busy}

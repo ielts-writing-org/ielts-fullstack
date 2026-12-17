@@ -3,7 +3,7 @@ import type { TaskCategory } from "#lib/domain/task.ts";
 import type { TaskSubcategory } from "#lib/domain/task.ts";
 import { users } from "../db/auth.schema";
 import { evaluations, practiceSessions, tasks } from "../db/app.schema";
-import { getDatabase, type AppDb } from "../db/index.ts";
+import { getDatabase } from "../db/index.ts";
 
 export type TaskDifficulty = "beginner" | "intermediate" | "advanced";
 
@@ -22,13 +22,12 @@ export function insertTask(values: NewTask) {
 	return getDatabase().insert(tasks).values(values).returning({ id: tasks.id });
 }
 
-export function findTaskById(taskId: string, db: AppDb = getDatabase()) {
-	return db.query.tasks.findFirst({
+export function findTaskById(taskId: string) {
+	return getDatabase().query.tasks.findFirst({
 		where: { id: taskId }
 	});
 }
 
-/** The task when it is active and either owned by the user or a published system task. */
 export function findPracticableTaskCategory(taskId: string, userId: string) {
 	return getDatabase().query.tasks.findFirst({
 		columns: { category: true },
@@ -69,7 +68,6 @@ export async function deleteOwnedTask(userId: string, taskId: string): Promise<b
 	return result.meta.changes > 0;
 }
 
-/** Archived versions still need their images for existing practice sessions. */
 export async function isTaskImageReferenced(imageName: string): Promise<boolean> {
 	const [reference] = await getDatabase()
 		.select({ id: tasks.id })
@@ -79,7 +77,6 @@ export async function isTaskImageReferenced(imageName: string): Promise<boolean>
 	return Boolean(reference);
 }
 
-/** Learner practice sessions attached to a task, newest first. */
 export async function listTaskDependantSessions(taskId: string) {
 	const rows = await getDatabase()
 		.select({
@@ -96,10 +93,6 @@ export async function listTaskDependantSessions(taskId: string) {
 	return rows;
 }
 
-/**
- * Creates a new task row copying the given version's content, with overrides.
- * Returns `null` when the source version no longer exists.
- */
 export async function createTaskVersion(
 	taskId: string,
 	changes: {
@@ -131,11 +124,13 @@ export async function archiveTask(taskId: string, expectedUpdatedAt?: Date): Pro
 	const result = await getDatabase()
 		.update(tasks)
 		.set({ deletedAt: new Date(), published: false })
-		.where(and(
-			eq(tasks.id, taskId),
-			isNull(tasks.deletedAt),
-			expectedUpdatedAt ? eq(tasks.updatedAt, expectedUpdatedAt) : undefined
-		));
+		.where(
+			and(
+				eq(tasks.id, taskId),
+				isNull(tasks.deletedAt),
+				expectedUpdatedAt ? eq(tasks.updatedAt, expectedUpdatedAt) : undefined
+			)
+		);
 	return result.meta.changes === 1;
 }
 
@@ -162,14 +157,12 @@ export async function setSystemTaskPublished(taskId: string, published: boolean)
 	return result.meta.changes === 1;
 }
 
-/** Moves a personal task into the shared bank without changing existing session links. */
 export async function sharePersonalTask(
 	taskId: string,
 	ownerId: string,
-	updatedAt: Date,
-	db: AppDb = getDatabase()
+	updatedAt: Date
 ): Promise<boolean> {
-	const result = await db
+	const result = await getDatabase()
 		.update(tasks)
 		.set({ userId: null, published: true })
 		.where(
@@ -268,7 +261,6 @@ export async function listLearnerTasks(
 	}));
 }
 
-/** Totals over the user's own active tasks for the tasks-page stat cards. */
 export async function getLearnerTaskStats(userId: string) {
 	const [stats] = await getDatabase()
 		.select({
@@ -321,16 +313,16 @@ function adminTaskConditions(filters: AdminTaskFilters) {
 	return conditions.length ? and(...conditions) : undefined;
 }
 
-export async function countAdminTasks(filters: AdminTaskFilters, db: AppDb = getDatabase()) {
-	const [row] = await db
+export async function countAdminTasks(filters: AdminTaskFilters) {
+	const [row] = await getDatabase()
 		.select({ total: count() })
 		.from(tasks)
 		.where(adminTaskConditions(filters));
 	return row?.total ?? 0;
 }
 
-export function listAdminTasks(filters: AdminTaskFilters, db: AppDb = getDatabase()) {
-	return db
+export function listAdminTasks(filters: AdminTaskFilters) {
+	return getDatabase()
 		.select({
 			id: tasks.id,
 			userId: tasks.userId,

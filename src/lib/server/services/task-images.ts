@@ -1,8 +1,8 @@
+import { error } from "@sveltejs/kit";
+import { env } from "cloudflare:workers";
 import { createTaskImageName, getTaskImagePath } from "#lib/domain/task-image.ts";
 import { deleteObject, getObjectAsBlob, putObject } from "../bindings/bucket.ts";
 import { compressImageAsBase64, compressImageAsBlob } from "../bindings/images.ts";
-import { error } from "@sveltejs/kit";
-import { env } from "cloudflare:workers";
 import { isTaskImageReferenced } from "../data/tasks.ts";
 
 /** Compresses and stores a task image, returning its generated object name. */
@@ -28,7 +28,6 @@ export function deleteTaskImage(imageName: string) {
 	return deleteObject(getTaskImagePath(imageName));
 }
 
-/** Removes an image only after all active and archived task references are gone. */
 export async function deleteUnusedTaskImage(imageName: string) {
 	if (!(await isTaskImageReferenced(imageName))) await deleteTaskImage(imageName);
 }

@@ -7,8 +7,6 @@ export const getDb = (d1: D1Database) => {
 	return drizzleD1(d1, { relations: { ...relations, ...authRelations } });
 };
 
-export type AppDb = ReturnType<typeof getDb>;
-
 export function getDatabase() {
 	return getDb(env.IELTS_WRITING_DB);
 }

@@ -9,7 +9,11 @@ import {
 	listTaskDependantSessions,
 	updateOwnedTask
 } from "#lib/server/data/tasks.ts";
-import { deleteTaskImage, deleteUnusedTaskImage, storeTaskImage } from "#lib/server/services/task-images.ts";
+import {
+	deleteTaskImage,
+	deleteUnusedTaskImage,
+	storeTaskImage
+} from "#lib/server/services/task-images.ts";
 import {
 	createTaskInput,
 	getTaskDependantsInput,

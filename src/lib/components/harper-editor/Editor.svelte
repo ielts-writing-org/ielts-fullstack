@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { onDestroy, onMount, untrack } from "svelte";
+	import { onDestroy, onMount } from "svelte";
 	import type Quill from "quill";
 	import type { Lint, Linter } from "harper.js";
 	import type { SaveState } from "#lib/domain/save-state.ts";
