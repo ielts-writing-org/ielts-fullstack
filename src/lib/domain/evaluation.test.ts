@@ -13,11 +13,7 @@ import {
 	recalculateEstimatedBand,
 	roundToNearestHalfBand
 } from "./evaluation.ts";
-import {
-	getPromptAcceptableWordCount,
-	getResponseAcceptableWordCount,
-	getResponseIdealWordCount
-} from "./task.ts";
+import { getPromptAcceptableWordCount, getResponseIdealWordCount } from "./task.ts";
 import type { EvaluationCriterion } from "./evaluation.ts";
 import { createMockString } from "#lib/testing/test.ts";
 
@@ -235,21 +231,18 @@ describe("Writing band formula (S₁, S₂, S_writing)", () => {
 });
 
 describe.concurrent("evaluateRequestSchema", () => {
-	const [minPrompt, maxPrompt] = getPromptAcceptableWordCount();
+	const minPrompt = getPromptAcceptableWordCount();
 
 	describe.concurrent("Task 1", () => {
-		const [minResponse, maxResponse] = getResponseAcceptableWordCount("1");
+		const minResponse = getResponseIdealWordCount("1");
 		const ideal = getResponseIdealWordCount("1");
 
 		it.concurrent.each([
 			["accepts", "prompt", minPrompt, ideal, true],
-			["accepts", "prompt", maxPrompt, ideal, true],
 			["accepts", "prompt", minPrompt + 18, ideal, true],
 			["accepts", "response", minPrompt, minResponse, true],
-			["accepts", "response", minPrompt, maxResponse, true],
 			["accepts", "response", minPrompt, minResponse + 18, true],
-			["rejects", "response", minPrompt, minResponse - 18, false],
-			["rejects", "response", minPrompt, maxResponse + 18, false]
+			["rejects", "response", minPrompt, minResponse - 18, false]
 		])("%s %s with %i word(s)", (_1, _2, promptLength, responseLength, expected) => {
 			const result = evaluateRequestSchema.safeParse({
 				task: {
@@ -272,18 +265,15 @@ describe.concurrent("evaluateRequestSchema", () => {
 	});
 
 	describe.concurrent("Task 2", () => {
-		const [minResponse, maxResponse] = getResponseAcceptableWordCount("2");
+		const minResponse = getResponseIdealWordCount("2");
 		const ideal = getResponseIdealWordCount("2");
 
 		it.concurrent.each([
 			["accepts", "prompt", minPrompt, ideal, true],
-			["accepts", "prompt", maxPrompt, ideal, true],
 			["accepts", "prompt", minPrompt + 18, ideal, true],
 			["accepts", "response", minPrompt, minResponse, true],
-			["accepts", "response", minPrompt, maxResponse, true],
 			["accepts", "response", minPrompt, minResponse + 18, true],
-			["rejects", "response", minPrompt, minResponse - 18, false],
-			["rejects", "response", minPrompt, maxResponse + 18, false]
+			["rejects", "response", minPrompt, minResponse - 18, false]
 		])("%s %s with %i word(s)", (_1, _2, promptLength, responseLength, expected) => {
 			const result = evaluateRequestSchema.safeParse({
 				task: { category: "2", prompt: createMockString(promptLength) },

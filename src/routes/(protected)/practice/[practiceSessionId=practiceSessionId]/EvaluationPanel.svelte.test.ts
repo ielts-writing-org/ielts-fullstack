@@ -127,10 +127,10 @@ test("shows the readiness checklist with word counts for Task 2", async () => {
 	const { container } = await mount({ category: "2", prompt: words(20), response: words(3) });
 
 	expect(container.textContent).toContain("Get your band score");
-	expect(container.textContent).toContain("Write prompt between 10 and 85 words");
+	expect(container.textContent).toContain("Write prompt at least 10 words");
 	expect(container.textContent).toContain("20 / 10");
-	expect(container.textContent).toContain("Write response between 220 and 320 words");
-	expect(container.textContent).toContain("3 / 220");
+	expect(container.textContent).toContain("Write response at least 250 words");
+	expect(container.textContent).toContain("3 / 250");
 
 	const button = evaluateButton(container);
 	expect(button.textContent).toContain("Evaluate my response");
@@ -146,7 +146,7 @@ test("Task 1 readiness requires the task image and disables evaluation without i
 
 	expect(container.textContent).toContain("Attach the task image");
 	expect(container.textContent).toContain("Required");
-	expect(container.textContent).toContain("160 / 120");
+	expect(container.textContent).toContain("160 / 150");
 
 	expect(evaluateButton(container).disabled).toBe(true);
 	expect(fetchMock).not.toHaveBeenCalled();
