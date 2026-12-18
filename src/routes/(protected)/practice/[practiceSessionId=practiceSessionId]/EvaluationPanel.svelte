@@ -10,7 +10,6 @@
 		getBandPercentage,
 		roundToNearestHalfBand
 	} from "#lib/domain/evaluation.ts";
-	import { getResponseAcceptableWordCount } from "#lib/domain/task.ts";
 	import { countWords } from "#lib/domain/text-stats.ts";
 	import type { Criteria } from "#lib/domain/evaluation.ts";
 	import { isCriteriaKey } from "#lib/domain/evaluation.ts";
@@ -20,7 +19,7 @@
 	import { readAiStream } from "#lib/utils/stream.ts";
 	import EvaluationCriteria from "./EvaluationCriteria.svelte";
 	import { evaluateRequestSchema, type EvaluateRequest } from "#lib/domain/evaluation.ts";
-	import { getPromptAcceptableWordCount } from "#lib/domain/task.ts";
+	import { getPromptAcceptableWordCount, getResponseIdealWordCount } from "#lib/domain/task.ts";
 	import type { TaskCategory } from "#lib/domain/task.ts";
 
 	type Props = {
@@ -41,24 +40,20 @@
 	const estimatedBand = $derived(evaluation?.estimatedBand);
 	const promptWC = $derived(countWords(props.practiceSessionContext.prompt));
 	const responseWC = $derived(countWords(props.practiceSessionContext.response));
-	const [minPromptWC, maxPromptWC] = $derived(getPromptAcceptableWordCount());
-	const [minResponseWC, maxResponseWC] = $derived(
-		getResponseAcceptableWordCount(props.practiceSessionContext.category)
-	);
-	const isPromptWordCountMet = $derived(promptWC >= minPromptWC && promptWC <= maxPromptWC);
-	const isResponseWordCountMet = $derived.by(() => {
-		return responseWC >= minResponseWC && responseWC <= maxResponseWC;
-	});
+	const minPromptWC = $derived(getPromptAcceptableWordCount());
+	const minResponseWC = $derived(getResponseIdealWordCount(props.practiceSessionContext.category));
+	const isPromptWordCountMet = $derived(promptWC >= minPromptWC);
+	const isResponseWordCountMet = $derived(responseWC >= minResponseWC);
 	const isImageAttached = $derived(Boolean(props.practiceSessionContext.imageName));
 	const readiness = $derived.by(() => {
 		const items = [
 			{
-				label: `Write prompt between ${minPromptWC} and ${maxPromptWC} words`,
+				label: `Write prompt at least ${minPromptWC} words`,
 				done: isPromptWordCountMet,
 				hint: `${promptWC} / ${minPromptWC}`
 			},
 			{
-				label: `Write response between ${minResponseWC} and ${maxResponseWC} words`,
+				label: `Write response at least ${minResponseWC} words`,
 				done: isResponseWordCountMet,
 				hint: `${responseWC} / ${minResponseWC}`
 			}

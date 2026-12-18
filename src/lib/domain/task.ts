@@ -73,16 +73,15 @@ export function getTaskSubcategoryLabel(subcategory: TaskSubcategory<TaskCategor
 
 // --- Prompt ---
 
-export function getPromptAcceptableWordCount(): [number, number] {
-	return [10, 85];
+export function getPromptAcceptableWordCount(): number {
+	return 10;
 }
 
-const [PROMPT_MIN_WORDS, PROMPT_MAX_WORDS] = getPromptAcceptableWordCount();
+const minPromptWordCount = getPromptAcceptableWordCount();
 
 export const taskPromptSchema = z.string().refine((val) => {
-	const words = countWords(val);
-	return words >= PROMPT_MIN_WORDS && words <= PROMPT_MAX_WORDS;
-}, `Task prompt must be between ${PROMPT_MIN_WORDS.toString()} and ${PROMPT_MAX_WORDS.toString()} words`);
+	return countWords(val) >= minPromptWordCount;
+}, `Task prompt must be at least ${minPromptWordCount.toString()} words`);
 
 // --- Response ---
 
@@ -95,9 +94,4 @@ export const taskResponseSchema = z.string();
 
 export function getResponseIdealWordCount(category: TaskCategory): number {
 	return TASK_RESPONSE_IDEAL_WORDS[category];
-}
-
-export function getResponseAcceptableWordCount(taskCategory: TaskCategory): [number, number] {
-	const ideal = getResponseIdealWordCount(taskCategory);
-	return [ideal - 30, ideal + 70];
 }

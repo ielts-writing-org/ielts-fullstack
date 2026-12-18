@@ -1,5 +1,5 @@
 import { countWords } from "./text-stats.ts";
-import { getResponseAcceptableWordCount, taskPromptSchema, taskResponseSchema } from "./task.ts";
+import { getResponseIdealWordCount, taskPromptSchema, taskResponseSchema } from "./task.ts";
 import { z } from "zod";
 
 // --- Band scale ---
@@ -225,10 +225,10 @@ export const evaluateRequestSchema = z
 		})
 	})
 	.superRefine((val, ctx) => {
-		const [min, max] = getResponseAcceptableWordCount(val.task.category);
+		const ideal = getResponseIdealWordCount(val.task.category);
 		const words = countWords(val.practiceSession.response);
-		if (words < min || words > max) {
-			ctx.addIssue(`Task response must be between ${min.toString()} and ${max.toString()} words`);
+		if (words < ideal) {
+			ctx.addIssue(`Task response must be at least ${ideal.toString()} words`);
 		}
 	});
 
