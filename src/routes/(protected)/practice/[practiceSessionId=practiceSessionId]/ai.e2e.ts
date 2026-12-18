@@ -187,7 +187,7 @@ test.describe("UC29 · Đánh giá bài viết bằng AI (evaluate with the AI)"
 	});
 
 	test("responses below the UI word range keep evaluation disabled", async ({ page }) => {
-		// s3 has only 120 words (Task 2 requires 220-320 to be scorable).
+		// s3 has only 120 words.
 		await practice.open("019201a1-7000-7e00-8000-000000000003");
 
 		await expect(page.getByText("120 / 220")).toBeVisible();

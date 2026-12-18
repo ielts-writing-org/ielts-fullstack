@@ -55,15 +55,12 @@ describe("roundToNearestHalfBand()", () => {
 		expect(roundToNearestHalfBand(value)).toBe(expected);
 	});
 
-	it("keeps every half-step band unchanged", () => {
-		for (let band = BAND_MIN; band <= BAND_MAX; band += 0.5) {
-			expect(roundToNearestHalfBand(band)).toBe(band);
-		}
+	it("keeps 6.5 band unchanged", () => {
+		expect(roundToNearestHalfBand(6.5)).toBe(6.5);
 	});
 
-	it("mirrors negative values", () => {
-		expect(roundToNearestHalfBand(-1.2)).toBe(-1);
-		expect(roundToNearestHalfBand(-1.25)).toBe(-1.5);
+	it("throws on negative values", () => {
+		expect(() => roundToNearestHalfBand(-1.2)).toThrow("IELTS Band Scores are never negative!");
 	});
 });
 

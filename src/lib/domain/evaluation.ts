@@ -12,7 +12,10 @@ export const bandSchema = z.number().min(BAND_MIN).max(BAND_MAX);
 
 /** Rounds a computed band to the nearest half band (0.5 steps). */
 export function roundToNearestHalfBand(value: number): number {
-	return (Math.sign(value) * Math.round(Math.abs(value * 2))) / 2;
+	if (value < 0) {
+		throw new Error("IELTS Band Scores are never negative!");
+	}
+	return Math.round(Math.abs(value * 2)) / 2;
 }
 
 /** Band position as a 0-1 fraction of the IELTS scale, clamped. */
